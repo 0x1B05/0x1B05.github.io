@@ -1197,26 +1197,36 @@ figure > img {
     margin-inline: auto;
 }
 
-/* html.frame() diagrams (cetz etc.) are drawn with hardcoded dark strokes for
-   a light page, so they sit on a white canvas. In dark mode the whole canvas
-   is inverted instead; the hue-rotate keeps annotation colors (red/blue/green)
-   recognizable. The same inversion covers baked-white diagram PNGs. */
 figure > svg {
     max-width: 100%;
     height: auto;
     margin-inline: auto;
     padding: 0.5rem;
-    border-radius: var(--radius-md);
-    background: #ffffff;
 }
 
-html.theme-dark figure > svg,
+/* Typst diagrams use dark ink on light fills. Multiply lets white areas
+   (including the masks behind arrow labels) take on the article background. */
+article figure svg {
+    mix-blend-mode: multiply;
+}
+
+/* In dark mode white paper becomes black, which screen blends into the
+   page. Keep the original hues and soften the brightest strokes and text. */
+html.theme-dark article figure svg {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9);
+    mix-blend-mode: screen;
+}
+
 html.theme-dark figure > img {
     filter: invert(0.92) hue-rotate(180deg);
 }
 
 @media (prefers-color-scheme: dark) {
-    html:not(.theme-light) figure > svg,
+    html:not(.theme-light) article figure svg {
+        filter: invert(1) hue-rotate(180deg) brightness(0.9);
+        mix-blend-mode: screen;
+    }
+
     html:not(.theme-light) figure > img {
         filter: invert(0.92) hue-rotate(180deg);
     }

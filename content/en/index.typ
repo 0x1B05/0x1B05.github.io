@@ -1,18 +1,9 @@
-#import "./_site.typ": *
-#show: page
+#import "./_site.typ": locale, home-page, reading-link
+#import "./docs/registry.typ": arch-notes, ai-inference
+#show: home-page.with(locale, [
+  I’m a master’s student in Electronic Engineering at ShanghaiTech University and a member of One Student One Chip.
+  I write about CPU microarchitecture, debugging simulators, and bringing up Linux.
+])
 
-#html.div(class: "home-hero")[
-  #html.div(class: "home-hero__copy")[
-
-    // TODO: one or two sentences about what this site is.
-
-    == About Me
-
-    // TODO: short bio.
-  ]
-  #html.div(class: "home-hero__profile")[
-    #profile-image()
-  ]
-]
-
-#home-links(locale)
+#reading-link(arch-notes)
+#reading-link(ai-inference)

@@ -1,7 +1,7 @@
 #let series = (
   locale: "en",
   title: "Computer Architecture Notes",
-  summary: "Thematic notes on simulation, out-of-order and speculative execution, branch prediction, specialized execution models, multiprocessors, interconnects, memory systems, prefetching, and virtual memory.",
+  summary: "Notes on processor design and memory systems, from out-of-order execution to cache coherence.",
   route: "docs/arch-notes/",
   alternate-route: "docs/",
   thumbnail: "arch-notes.svg",

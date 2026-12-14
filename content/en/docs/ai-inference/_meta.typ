@@ -5,5 +5,4 @@
   route: "docs/ai-inference/",
   alternate-route: "docs/",
   thumbnail: "ai-inference.svg",
-  label: "Note",
 )

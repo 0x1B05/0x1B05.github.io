@@ -29,8 +29,8 @@
     callout_example: "例子",
     callout_definition: "定义",
     callout_warning: "注意",
-    series_begin: "开始阅读这个系列",
-    series_chapter: n => "第 " + str(n) + " 章",
+    series_begin: "开始阅读",
+    series_count: n => "共 " + str(n) + " 章",
     series_home: "系列首页",
     series_previous: "上一章",
     series_next: "下一章",
@@ -54,11 +54,10 @@
     docs_series: "系列",
     docs_notes: "短文",
     docs_empty: "这里还没有内容。",
-    home_docs_desc: "成体系的笔记和系列文章。",
-    home_blog_desc: "短一些的文章和笔记。",
-    home_about_desc: "背景和最近在做的事。",
-    footer_label: "个人博客",
-    footer_tagline: "一个用于发布个人文章、笔记与文档的网站。",
+    home_about: "更多关于我",
+    home_reading: "推荐阅读",
+    home_note: "笔记",
+    languages: (en: "英文", zh: "中文"),
   ),
   en: (
     nav_docs: "Docs",
@@ -70,8 +69,8 @@
     callout_example: "Example",
     callout_definition: "Definition",
     callout_warning: "Warning",
-    series_begin: "Begin the series!",
-    series_chapter: n => "Chapter " + str(n),
+    series_begin: "Start reading",
+    series_count: n => str(n) + if n == 1 { " chapter" } else { " chapters" },
     series_home: "Series homepage",
     series_previous: "Previous",
     series_next: "Next",
@@ -95,11 +94,10 @@
     docs_series: "Series",
     docs_notes: "Short Notes",
     docs_empty: "Nothing here yet.",
-    home_docs_desc: "Structured notes and series.",
-    home_blog_desc: "Shorter posts and notes.",
-    home_about_desc: "Background and recent work.",
-    footer_label: "Personal site",
-    footer_tagline: "Personal essays, notes, and documentation.",
+    home_about: "More about me",
+    home_reading: "Recommended reading",
+    home_note: "Note",
+    languages: (en: "English", zh: "Chinese"),
   ),
 )
 
@@ -287,16 +285,16 @@
       ]
     ]
     #html.elem("template", attrs: (id: "site-search-result-template"))[
-      #html.a(href: "#", class: "site-search-result")[
-        #html.span(class: "site-search-result__header")[
-          #html.span(class: "site-search-result__title")[]
-          #html.span(class: "site-search-result__meta")[
-            #html.span(class: "site-search-result__section")[]
-            #html.span(class: "site-search-result__locale")[]
-          ]
-        ]
-        #html.span(class: "site-search-result__excerpt")[]
-      ]
+      #html.a(href: "#", class: "site-search-result", {
+        html.span(class: "site-search-result__header", {
+          html.span(class: "site-search-result__title")[]
+          html.span(class: "site-search-result__meta", {
+            html.span(class: "site-search-result__section")[]
+            html.span(class: "site-search-result__locale")[]
+          })
+        })
+        html.span(class: "site-search-result__excerpt")[]
+      })
     ]
   ]
 }
@@ -324,72 +322,54 @@
 
 // --- Page components ---
 
-#let site-footer(locale) = {
-  let copy = locale-copy(locale)
-
-  html.elem("footer", attrs: (class: "site-footer"))[
-    #html.span(class: "site-footer__copy")[#("© " + footer-year)]
-    #html.a(href: site-home-url())[#site-name]
-    #html.span(class: "site-footer__meta")[#(copy.footer_label + " · " + copy.footer_tagline)]
-  ]
-}
-
-#let profile-image(alt: "Profile portrait for the site owner") = html.img(
-  src: site-url("assets/profile.png"),
-  alt: alt,
-)
+#let site-footer() = html.footer(class: "site-footer")[
+  #("© " + footer-year) #html.a(href: site-home-url())[#site-name]
+]
 
 #let content-card(href, thumbnail, title, description, label: none) = html.a(
   href: href,
   class: "content-card",
-)[
-  #html.span(class: "content-card__thumb")[#image(
-    "assets/content-thumbnails/" + thumbnail,
-    alt: title,
-  )]#html.span(class: "content-card__body")[
-    #if label != none [
-      #html.span(class: "content-card__label")[#label]
-    ]
-    #html.span(class: "content-card__title")[#title]
-    #html.span(class: "content-card__description")[#description]
-  ]
-]
+  {
+    if thumbnail != none {
+      html.img(src: site-url("assets/content-thumbnails/" + thumbnail), alt: "")
+    }
+    html.span(class: "content-card__body", {
+      html.strong(title)
+      if label != none {
+        html.span(class: "content-card__label", label)
+      }
+      html.span(class: "content-card__description", description)
+    })
+  },
+)
 
-// Home-page link card. With `eyebrow:` it doubles as the locale-gateway entry
-// (class locale-entry), so the gateway page and the home pages share one card.
-#let home-link(href, title, description, eyebrow: none) = html.a(
-  href: href,
-  class: if eyebrow == none { "home-link" } else { "home-link locale-entry" },
-)[
-  #if eyebrow != none [
-    #html.span(class: "locale-entry__eyebrow")[#eyebrow]
-  ]
-  #html.span(class: "home-link__title")[#title]
-  #html.span(class: "home-link__description")[#description]
-]
-
-// The three home-page cards, labeled from locale-copy so they cannot drift
-// from the header navigation.
-#let home-links(locale) = {
+#let reading-link(entry, summary: none) = context {
+  let locale = text.lang
   let copy = locale-copy(locale)
-  html.div(class: "home-links")[
-    #home-link(locale-url(locale, route: "docs/"), copy.nav_docs, copy.home_docs_desc)
-    #home-link(locale-url(locale, route: "blog/"), copy.nav_blog, copy.home_blog_desc)
-    #home-link(locale-url(locale, route: "about/"), copy.nav_about, copy.home_about_desc)
-  ]
+  let label = if "chapters" in entry { copy.docs_series } else { copy.home_note }
+  if entry.locale != locale {
+    label += " · " + copy.languages.at(entry.locale)
+  }
+  html.li(content-card(
+    locale-url(entry.locale, route: entry.route),
+    none,
+    entry.title,
+    if summary == none { entry.summary } else { summary },
+    label: label,
+  ))
 }
 
-#let entry-cards(entries, label: none) = html.div(class: "content-grid")[
-  #for entry in entries [
-    #content-card(
+#let entry-cards(entries) = html.ul(class: "content-list", {
+  for entry in entries {
+    html.li(content-card(
       locale-url(entry.locale, route: entry.route),
       entry.thumbnail,
       entry.title,
       entry.summary,
-      label: entry.at("label", default: label),
-    )
-  ]
-]
+      label: entry.at("label", default: none),
+    ))
+  }
+})
 
 #let docs-landing(locale, series-registry, note-registry) = {
   let copy = locale-copy(locale)
@@ -399,7 +379,7 @@
   if series-registry.len() > 0 [
     == #copy.docs_series
 
-    #entry-cards(series-registry, label: copy.docs_series)
+    #entry-cards(series-registry)
   ]
   if note-registry.len() > 0 [
     == #copy.docs_notes
@@ -408,21 +388,19 @@
   ]
 }
 
-#let doc-toc(locale: none) = {
-  html.elem("nav", attrs: (class: "doc-toc"))[
-    #html.div(class: "doc-toc__title")[
-      #context {
-        let l = if locale != none { locale } else { text.lang }
-        locale-copy(l).docs_toc
-      }
-    ]
-    #outline(
-      title: none,
-      target: heading.where(level: 2).or(heading.where(level: 3)),
-      depth: 3,
-    )
+#let doc-toc(locale: none) = html.details(class: "doc-toc")[
+  #html.summary[
+    #context {
+      let l = if locale != none { locale } else { text.lang }
+      locale-copy(l).docs_toc
+    }
   ]
-}
+  #outline(
+    title: none,
+    target: heading.where(level: 2).or(heading.where(level: 3)),
+    depth: 3,
+  )
+]
 
 // --- Callouts ---
 
@@ -540,21 +518,6 @@
 
 #let chapter-route(series, chapter) = series.route + chapter.slug + "/"
 
-#let series-cards(series) = {
-  let chapter-label = locale-copy(series.locale).series_chapter
-  html.div(class: "content-grid")[
-    #for (number, chapter) in series.chapters.enumerate(start: 1) [
-      #content-card(
-        locale-url(series.locale, route: chapter-route(series, chapter)),
-        series.thumbnail,
-        chapter.title,
-        chapter.summary,
-        label: chapter-label(number),
-      )
-    ]
-  ]
-}
-
 // Each chapter evaluates path(".") in its own index.typ. Paths built here
 // resolve relative to config.typ at the root of the site.
 #let series-context(series, directory) = {
@@ -574,17 +537,6 @@
   )
 }
 
-#let series-begin(locale, route) = {
-  let copy = locale-copy(locale)
-
-  html.p(class: "series-begin")[
-    #html.a(
-      href: locale-url(locale, route: route),
-      class: "series-begin__link",
-    )[#copy.series_begin]
-  ]
-}
-
 #let series-navbar(series, nav) = {
   let locale = series.locale
   let copy = locale-copy(locale)
@@ -594,7 +546,7 @@
       #html.a(
         href: locale-url(locale, route: chapter-route(series, nav.previous)),
         class: "series-nav__link series-nav__link--previous",
-      )[#("« " + copy.series_previous)]
+      )[← #copy.series_previous]
     ]
     #html.a(
       href: locale-url(locale, route: series.route),
@@ -604,7 +556,7 @@
       #html.a(
         href: locale-url(locale, route: chapter-route(series, nav.next)),
         class: "series-nav__link series-nav__link--next",
-      )[#(copy.series_next + " »")]
+      )[#copy.series_next →]
     ]
   ]
 }
@@ -618,7 +570,6 @@
   locale: none,
   route: "",
   alternate-route: auto,
-  footer-locale: none,
   head-scripts: (),
   body-scripts: (),
   css: (site-url("assets/site.css"),),
@@ -628,13 +579,14 @@
   show: template-sidenotes
   show: template-figures
   show: template-quotes
-  // Center tables in the text column via a wrapper (see .table-wrap). Inside
-  // html.frame the target is paged, so diagram tables stay untouched.
+  // Keep wide tables and equations inside the text column. Diagrams in
+  // html.frame use the paged target and handle their own layout.
   show table: it => context {
     if target() == "paged" { it } else { html.div(class: "table-wrap")[#it] }
   }
-
-  let resolved-footer-locale = if footer-locale == none { lang } else { footer-locale }
+  show math.equation.where(block: true): it => context {
+    if target() == "paged" { it } else { html.div(class: "math-block", it) }
+  }
 
   set text(lang: lang)
 
@@ -660,7 +612,7 @@
         html.article(
           html.section({
             content
-            site-footer(resolved-footer-locale)
+            site-footer()
           }),
         )
         // The header controls are in the DOM before these scripts run.
@@ -704,9 +656,23 @@
     locale: locale,
     lang: locale,
     route: route,
-    footer-locale: locale,
     ..options,
   )(body)
+}
+
+#let home-page(locale, intro, body) = {
+  show: template.with(locale: locale)
+  let copy = locale-copy(locale)
+  html.div(class: "home-hero", {
+    html.div(class: "home-hero__copy", {
+      heading(level: 1, site-name)
+      html.p(intro)
+      html.div(html.a(href: locale-url(locale, route: "about/"))[#copy.home_about →])
+    })
+    html.img(src: site-url("assets/profile.png"), alt: "")
+  })
+  heading(level: 2, copy.home_reading)
+  html.ul(class: "content-list", body)
 }
 
 #let entry-page(entry, body) = {
@@ -728,10 +694,19 @@
 
 #let series-index(series, body) = {
   show: entry-page.with(series)
-  doc-toc()
-  body
+  html.div(class: "series-intro", body)
   if series.chapters.len() > 0 {
-    series-begin(series.locale, chapter-route(series, series.chapters.first()))
+    let copy = locale-copy(series.locale)
+    let chapter-url(chapter) = locale-url(series.locale, route: chapter-route(series, chapter))
+    html.div(class: "series-heading", {
+      heading(level: 2, (copy.series_count)(series.chapters.len()))
+      html.div(html.a(href: chapter-url(series.chapters.first()))[#copy.series_begin →])
+    })
+    html.ol(class: "content-list", {
+      for chapter in series.chapters {
+        html.li(content-card(chapter-url(chapter), none, chapter.title, chapter.summary))
+      }
+    })
   }
 }
 

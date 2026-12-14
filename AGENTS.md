@@ -15,11 +15,12 @@ The site is written in **Typst** and compiled to static HTML with `typst compile
 
 ## Repository Layout
 
-- `config.typ` — the shared site shell. Exports `site-web`/`template` (the page template that emits `<html>`, header/nav, search box, language switcher, theme switcher, footer), URL helpers (`site-url`, `locale-url`, `normalize-route`), localized copy tables (`locale-copy`), and reusable components (callouts like `note`/`tip`/`warning`, `doc-toc`, `content-card`, series navigation helpers `series-context`/`series-navbar`/`series-begin`). Shared shell changes usually belong here or in `assets/site.css`.
+- `config.typ` — the shared site shell. Exports `site-web`/`template` (the page template that emits `<html>`, header/nav, search box, language switcher, theme switcher, footer), URL helpers (`site-url`, `locale-url`, `normalize-route`), localized copy tables (`locale-copy`), and reusable components (callouts like `note`/`tip`/`warning`, `doc-toc`, `content-card`, series helpers `series-context`/`series-navbar`/`series-index`). Shared shell changes usually belong here or in `assets/site.css`.
 - `content/` — all pages, mirrored per locale: `content/en/…` and `content/zh/…` are parallel trees, plus the language-gateway landing page `content/index.typ`. Every page is an `index.typ` inside a directory; page-local images live in an `imgs/` subdirectory next to it.
 - `assets/` — CSS and JS copied verbatim to `_site/assets/`:
   - `site.css` — the only stylesheet (theme tokens via `light-dark()`, layout, component styles); there is no external CSS dependency.
   - `fonts/et-book/` — self-hosted ET Book serif (WOFF + MIT LICENSE) declared in `site.css`.
+  - `fonts/tex-gyre-termes-math/` — self-hosted TeX Gyre Termes Math (WOFF2 + GUST Font License), used for MathML output so formulas do not depend on system math fonts.
   - `theme-bootstrap.js` — runs in `<head>` before first paint to apply the stored/system theme.
   - `theme-switcher.js`, `language-switcher.js`, `language-redirect.js`, `dropdown.js` — header controls and root-gateway redirect; `dropdown.js` drives every dropdown menu (language, theme, search) via `data-dropdown` attributes; preferences are persisted in `localStorage` under keys like `site-theme`.
   - `search.js` — client-side search UI backed by the Pagefind index at `/pagefind/`.
@@ -113,7 +114,7 @@ A **series** is a directory `content/<locale>/docs/<series-slug>/` containing:
 #let chapter = series-chapter.with(series)
 ```
 
-3. Chapter pages live at `<slug>/index.typ`. Each `slug` matches the whole directory name, including its numeric prefix. The order in `chapters` determines card numbering, previous and next links, and where reading starts.
+3. Chapter pages live at `<slug>/index.typ`. Each `slug` matches the whole directory name, including its numeric prefix. The order in `chapters` determines chapter numbering, previous and next links, and where reading starts.
 
 ```typst
 #import "../_defs.typ": *
@@ -127,15 +128,11 @@ Keep `path(".")` in the chapter's `index.typ` so it resolves to that directory. 
 4. Create the series landing page `index.typ` in the series directory.
 
 ```typst
-#import "../../_site.typ": series-index, series-cards
+#import "../../_site.typ": series-index
 #import "./series.typ": series
 #show: series-index.with(series)
 
 <introduction>
-
-== Chapters
-
-#series-cards(series)
 ```
 
 5. In `content/<locale>/docs/registry.typ`, import the series with `#import "./my-series/series.typ": series as my-series` and add `my-series` to `series-registry`.
@@ -153,19 +150,18 @@ Callouts (`note`, `tip`, `example`, `definition`, `warning`) render as titled bo
 
 Other building blocks:
 
-- `#doc-toc()` — table of contents for the current page, used near the top of docs chapters and series landing pages (the "Contents"/"目录" title follows the page language).
+- `#doc-toc()` — collapsible table of contents for chapters and standalone notes. The "Contents"/"目录" title follows the page language.
 - `#margin-note[…]` — small in-flow aside (also used for "further reading" link blocks). Numbered notes written as `#sidenote[…]` (`#footnote[…]` also works) render as superscript markers that reveal their body in a hover/focus popup, and figure captions render like a paper — above tables, below images and diagrams — the site does not use page-margin notes; the layout is a single centered column.
 - `#bibliography("refs.bib", title: none)` — paper citations; keep the .bib file next to the page, cite with `@key`, and give the section its own `==` heading (`title: none` suppresses the built-in one, which renders one level too large). On zh pages, wrap it in `#{ set text(lang: "en"); bibliography(…) }` so English entries keep English IEEE connectors instead of zh-localized ones.
 - `#figure(image("imgs/<file>.svg"), caption: […])` — captioned figure. `#figure(table(…), caption: […])` gets a numbered "Table N" caption above the table; image/diagram captions stay below.
 - `#figure(table(…), caption: […], numbering: none)` — unnumbered caption above the table, for worked-example table names (e.g. "Register File (RF)") that should not consume a "Table N" number; the caption renders as the body alone, without supplement or number, and unnumbered figures do not step the counter.
 - `#table-pair(left, right)` — two tables side by side (stacked on narrow screens). Each side is usually its own unnumbered table figure; for a shared group title, wrap the pair itself in `#figure(table-pair(…), caption: […], kind: table, numbering: none)`.
-- `#figure(html.frame(<cetz/finite call>), caption: […])` — cetz/finite diagrams; the HTML export drops them unless wrapped in `html.frame`. Shared diagram sources live in a series-local `_diagrams/` directory (see `docs/arch-notes/`). Also note that `#grid` and `#align` contents are dropped by the HTML export and must be unwrapped.
+- `#figure(html.frame(<cetz/finite call>), caption: […])` — cetz/finite diagrams; the HTML export drops them unless wrapped in `html.frame`. Shared diagram sources live in a series-local `_diagrams/` directory (see `docs/arch-notes/`). Also note that `#grid` and `#align` contents are dropped by the HTML export and must be unwrapped. Diagrams are always drawn for a light page; in dark mode `site.css` inverts `figure > svg`/`figure > img` with `filter: invert(…) hue-rotate(180deg)`, which flips the canvas dark while keeping annotation colors recognizable — so keep drawing diagrams in the light palette only.
 - `#content-card(href, thumbnail, title, description, label: …)` — landing-page card; the thumbnail is referenced by bare filename and loaded from `assets/content-thumbnails/`.
 - `#entry-cards(entries)` — renders a registry in display order. The blog and docs sections use `#show: section-page.with(locale, "blog")` or `"docs"` for the localized heading and browser title.
-- `#home-link(href, title, description, eyebrow: …)` — home-page link card; with `eyebrow:` it doubles as a language-gateway entry. `#home-links(locale)` renders the three standard home cards from `locale-copy` (card labels stay in sync with the header navigation).
-- `#docs-landing(locale, series-registry, note-registry)` — the whole docs landing body (series + notes card grids); empty sections are omitted, and when both registries are empty a muted `docs_empty` fallback line renders instead.
-- `#show: series-index.with(series)` — renders the series title, TOC, and a link to the first chapter when available.
-- `#series-cards(series)` — renders the chapter grid with localized numbering and the series thumbnail.
+- `#show: home-page.with(locale, [<intro>])` — renders the profile and recommended reading section. Import entries by name from a docs registry and add `#reading-link(entry)` for each selection. Use `summary:` for a translated summary. The title, URL, and language come from the entry.
+- `#docs-landing(locale, series-registry, note-registry)` — renders the series and note lists. Empty sections are omitted. If both registries are empty, it shows the localized `docs_empty` message.
+- `#show: series-index.with(series)` — renders the title and introduction, then the chapter count, first-chapter link, and numbered list from `series.chapters`.
 - `#show: chapter.with(path("."))` — renders the chapter title, TOC, and previous/home/next navigation above and below the body.
 - `#quote(block: true, attribution: […])[…]` — block quote; a template show rule keeps the attribution inside the quote as a small footer line instead of a detached paragraph.
 - Standard Typst markup works as usual: `= headings`, `- lists`, `` `code` ``, fenced code blocks, `#link(url)[…]`, `#image("imgs/…")`.

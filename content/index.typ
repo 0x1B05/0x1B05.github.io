@@ -1,4 +1,4 @@
-#import "../config.typ": site-web, site-home-url, site-url, brand-logo, locale-url, home-link
+#import "../config.typ": site-web, site-home-url, site-url, brand-logo, locale-url, content-card
 
 #show: site-web.with(
   title: "Choose a language",
@@ -6,7 +6,6 @@
   header-links: (
     (site-home-url(), brand-logo(), "brand"),
   ),
-  footer-locale: "en",
   // Redirect before first paint; the gateway page should never flash.
   head-scripts: (site-url("assets/language-redirect.js"),),
 )
@@ -19,17 +18,19 @@
   ]
 
   #html.div(class: "locale-gateway__links")[
-    #home-link(
+    #content-card(
       locale-url("en"),
+      none,
       "Open the English site",
       "Browse the home page, docs, blog, and about page under /en/.",
-      eyebrow: "English",
+      label: "English",
     )
-    #home-link(
+    #content-card(
       locale-url("zh"),
+      none,
       "进入中文站点",
       "查看首页、文档、博客与关于页面，路径位于 /zh/。",
-      eyebrow: "中文",
+      label: "中文",
     )
   ]
 ]

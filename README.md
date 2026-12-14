@@ -26,13 +26,20 @@ Build the site:
 make html
 ```
 
-Preview the generated output locally:
+Start a live preview of the whole site:
 
 ```sh
 make preview
 ```
 
-The preview server listens on `http://localhost:8000` by default. To use a different port:
+`make preview` builds the site and serves it at `http://localhost:8000`. Saving
+a page's `index.typ` starts a Typst watcher automatically. The three most
+recently edited pages keep their compiler caches for fast follow-up saves.
+Make handles the other pages affected by shared templates, images, and metadata.
+The browser reloads changed pages, or all open pages for asset updates.
+Pagefind runs in the background after edits settle.
+
+To use a different port:
 
 ```sh
 make preview PORT=9000
@@ -62,6 +69,8 @@ Because this repository is the user-site repository `0x1B05.github.io`, the site
   Shared site shell, routing helpers, localized copy, and reusable content helpers
 - `Makefile`
   Build, preview, and Pages-oriented targets
+- `scripts/preview.py`
+  Incremental site preview and browser live reload (`make preview`)
 
 ## Maintenance Notes
 

@@ -26,12 +26,13 @@ The site is written in **Typst** and compiled to static HTML with `typst compile
   - `search.js` — client-side search UI backed by the Pagefind index at `/pagefind/`.
   - Logos (`logo-light.svg`, `logo-dark.svg`), `profile.png`. Card thumbnails go in `assets/content-thumbnails/`.
 - `Makefile` — the entire build pipeline (see below).
+- `scripts/preview.py` — incremental preview server for `make preview`. Serves `_site`, reads `/assets/` from the repository, and injects a live-reload client into HTML responses.
 - `.github/workflows/deploy.yml` — CI/CD to GitHub Pages.
 - `_site/` — generated build output; never edit by hand. `.deps/` (typst-generated Make depfiles), `node_modules/`, `.reference/`, and `plans/` are also local-only and gitignored.
 
 ## Content model
 
-- Pages use `content/**/index.typ` outside directories beginning with `_`. Keep page-local images in a sibling `imgs/` directory.
+- Build and preview discover `content/**/index.typ` outside directories beginning with `_`. Keep page-local images in a sibling `imgs/` directory.
 - Use kebab-case slugs and name blog directories by topic. Each route matches the directory relative to its locale root and ends with a slash.
 - Mirror routes across languages by default. For single-language content, set `alternate-route: "docs/"` or `alternate-route: "blog/"` in its metadata to send readers to the other language's section. A series shares that setting with all its chapters.
 - Each locale's `_site.typ` re-exports `config.typ` and provides `locale`, localized `copy`, and the locale-bound `page` template. Import helpers from there so editing a landing page only rebuilds that page.
@@ -196,7 +197,7 @@ Build the full site into `_site/` (compiles every page, copies `assets/`, builds
 make html
 ```
 
-Preview locally at `http://localhost:8000` (override with `make preview PORT=9000`):
+Build and watch the entire site at `http://localhost:8000` (override with `make preview PORT=9000`). Edits automatically rebuild and reload affected pages:
 
 ```sh
 make preview
@@ -216,9 +217,12 @@ make clean
 
 ### How the Makefile works
 
-- `TYP_FILES` are found with `find content -name '*.typ'` minus the metadata files above; each `content/<path>.typ` maps to `_site/<path>.html` via `typst compile --root .. --features html --format html`.
-- Rebuild dependencies are exact, not convention-based: each page compiles with `typst compile --deps .deps/<path>.d --deps-format make`, which records every file the compilation actually reads (`config.typ`, imports, `series.typ`, images, bibliographies, package files) as a Make rule; the Makefile then `-include`s those `.d` files. Missing `.d` files on a fresh build are expected (compiling generates them); if a stale `.d` ever references a deleted file, run `make clean`.
-- The `search-index` target runs Pagefind with `--force-language en` into `_site/pagefind/` and fails with a clear message if `node_modules/.bin/pagefind` is missing.
+- `TYP_FILES` lists public `index.typ` files. Each `content/<path>/index.typ` maps to `_site/<path>/index.html` via `typst compile --root .. --features html --format html`.
+- Both `typst compile` and `typst watch` write `.deps/<path>/index.d` with the same relative HTML target. Make uses these rules to track imports, images, bibliographies, and packages. Missing depfiles and removed inputs trigger recompilation of the affected pages.
+- `make assets` copies changed files individually and removes obsolete copies. `make html` also removes obsolete HTML and depfiles before indexing.
+- `make search-index` rebuilds Pagefind when pages change, a page is removed, `package-lock.json` changes, or a search entry point is missing. Pagefind builds in `.deps/pagefind/` with `--force-language en` and replaces `_site/pagefind/` on success. CSS and JS edits alone skip indexing.
+- `make preview` runs `make html` on startup and watches `content/`, `assets/`, `config.typ`, `Makefile`, and `package-lock.json`. The three most recently edited public `index.typ` files use persistent `typst watch` processes. `make render` handles other affected pages and assets, using `-o` to leave watched HTML to Typst.
+- SSE reloads changed pages or all tabs for asset updates. After edits settle, `make preview-index` indexes rendered HTML in the background. A save during indexing schedules a follow-up scan.
 
 ## Code Style and Conventions
 

@@ -48,7 +48,6 @@ element's color-scheme, which the theme switcher pins on <html>
     --surface-bg: light-dark(#f8fafc, #2e3440);
     --surface-card: light-dark(rgba(255, 255, 255, 0.86), rgba(59, 66, 82, 0.9));
     --surface-soft: light-dark(#edf2f7, #3b4252);
-    --surface-strong: light-dark(#d8dee9, #4c566a);
     --text-main: light-dark(#2e3440, #eceff4);
     --text-muted: light-dark(#5f6c7b, #d8dee9);
     --text-faint: light-dark(#7b8794, #b8c2cf);
@@ -58,12 +57,8 @@ element's color-scheme, which the theme switcher pins on <html>
     --border: light-dark(rgba(94, 129, 172, 0.18), rgba(216, 222, 233, 0.14));
     --border-strong: light-dark(rgba(94, 129, 172, 0.34), rgba(136, 192, 208, 0.38));
 
-    /* light-dark() only accepts colors, so shadow geometry is shared and only
-       the color varies. */
-    --shadow-soft-color: light-dark(rgba(46, 52, 64, 0.08), rgba(15, 23, 42, 0.34));
-    --shadow-card-color: light-dark(rgba(94, 129, 172, 0.09), rgba(15, 23, 42, 0.32));
-    --shadow-soft: 0 16px 40px var(--shadow-soft-color);
-    --shadow-card: 0 14px 32px var(--shadow-card-color);
+    --shadow-soft: 0 16px 40px light-dark(rgba(46, 52, 64, 0.08), rgba(15, 23, 42, 0.34));
+    --shadow-card: 0 14px 32px light-dark(rgba(94, 129, 172, 0.09), rgba(15, 23, 42, 0.32));
 }
 
 html.theme-light {
@@ -100,7 +95,6 @@ body {
     font-family: et-book, Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
     font-size: 1rem;
     line-height: 1.7;
-    color: var(--text-main);
 }
 
 html[lang="zh"] body {
@@ -111,9 +105,7 @@ article {
     padding: 5rem 0 2rem;
 }
 
-article h1,
-article h2,
-article h3 {
+article :is(h1, h2, h3) {
     font-weight: 400;
     font-style: italic;
     line-height: 1.15;
@@ -154,14 +146,12 @@ article p {
     margin: 1.4rem 0;
 }
 
-article p,
-article li {
+article :is(p, li) {
     font-size: 1.24rem;
     line-height: 1.85;
 }
 
-html[lang="zh"] article p,
-html[lang="zh"] article li {
+html[lang="zh"] article :is(p, li) {
     font-size: 1.04rem;
     line-height: 1.88;
 }
@@ -200,7 +190,7 @@ component class (nav links, cards, menu options…) overrides them plainly,
 without :link/:visited repetition or !important.
 *******************************************************************************/
 
-:where(a:link, a:visited) {
+:where(a:any-link) {
     color: var(--link);
     text-decoration: none;
     transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
@@ -236,15 +226,13 @@ header nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.62rem;
-    row-gap: 0.7rem;
+    gap: 0.7rem 0.62rem;
     padding: 1.25rem 0 0;
 }
 
 .site-nav__primary {
     display: flex;
     align-items: center;
-    flex-wrap: nowrap;
     gap: 0.3rem;
     min-width: 0;
 }
@@ -260,8 +248,10 @@ header nav {
     white-space: nowrap;
 }
 
-.site-nav__link:hover,
-.site-nav__link:focus-visible {
+.site-nav__link:is(:hover, :focus-visible),
+header [data-dropdown-button]:is(:hover, :focus-visible),
+.language-switcher__option:is(:hover, :focus-visible),
+.theme-switcher__option:is(:hover, :focus-visible) {
     background: var(--accent-soft);
     color: var(--text-main);
 }
@@ -271,8 +261,7 @@ header nav {
     padding: 0;
 }
 
-.site-nav__link--brand:hover,
-.site-nav__link--brand:focus-visible {
+.site-nav__link--brand:is(:hover, :focus-visible) {
     background: transparent;
     opacity: 0.92;
 }
@@ -300,27 +289,30 @@ header nav {
     max-height: none;
 }
 
-/* Light/dark logo swap. display is not a color, so light-dark() cannot help
-   here: explicit class handles a pinned theme, the media query handles the
-   default follow-the-OS case. */
-.site-brand__dark {
+/* The logo and theme button follow the same explicit or system theme. */
+.theme-switcher__button-icon--sun {
+    display: inline-flex;
+}
+
+.site-brand__dark,
+.theme-switcher__button-icon--moon {
     display: none;
 }
 
-html.theme-dark .site-brand__light {
+html.theme-dark :is(.site-brand__light, .theme-switcher__button-icon--sun) {
     display: none;
 }
 
-html.theme-dark .site-brand__dark {
+html.theme-dark :is(.site-brand__dark, .theme-switcher__button-icon--moon) {
     display: inline-flex;
 }
 
 @media (prefers-color-scheme: dark) {
-    html:not(.theme-light) .site-brand__light {
+    html:not(.theme-light) :is(.site-brand__light, .theme-switcher__button-icon--sun) {
         display: none;
     }
 
-    html:not(.theme-light) .site-brand__dark {
+    html:not(.theme-light) :is(.site-brand__dark, .theme-switcher__button-icon--moon) {
         display: inline-flex;
     }
 }
@@ -329,14 +321,10 @@ html.theme-dark .site-brand__dark {
 /*******************************************************************************
 HEADER CONTROLS
 
-Search, language, and theme share one visual language: a round icon button
-that opens a small dropdown panel below it. dropdown.js toggles .is-open for
-search and language; theme-switcher.js manages its own menu.
+Search, language, and theme use dropdown.js to toggle .is-open.
 *******************************************************************************/
 
-.site-search,
-.language-switcher,
-.theme-switcher {
+header [data-dropdown] {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -344,32 +332,24 @@ search and language; theme-switcher.js manages its own menu.
     z-index: 20;
 }
 
-.site-search__toggle,
-.language-switcher__button,
-.theme-switcher__button {
+header [data-dropdown-button],
+header [data-dropdown-menu] {
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-soft);
+}
+
+header [data-dropdown-button] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     position: relative;
     width: 2.7rem;
     height: 2.7rem;
-    border: 1px solid var(--border);
     border-radius: 999px;
     background: color-mix(in srgb, var(--surface-card) 90%, transparent);
     color: var(--text-faint);
     cursor: pointer;
-    backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-soft);
-}
-
-.site-search__toggle:hover,
-.site-search__toggle:focus-visible,
-.language-switcher__button:hover,
-.language-switcher__button:focus-visible,
-.theme-switcher__button:hover,
-.theme-switcher__button:focus-visible {
-    background: var(--accent-soft);
-    color: var(--text-main);
 }
 
 .site-search__toggle-icon,
@@ -377,17 +357,13 @@ search and language; theme-switcher.js manages its own menu.
     display: inline-flex;
 }
 
-.site-search__toggle-icon svg,
-.language-switcher__button-icon svg,
-.theme-switcher__button-icon svg {
+header [data-dropdown-button] svg {
     display: block;
     width: 1.1rem;
     height: 1.1rem;
 }
 
-/* The theme button shows the sun or moon depending on the resolved theme. */
 .theme-switcher__button-icon {
-    display: none;
     position: absolute;
     inset: 0;
     margin: auto;
@@ -395,24 +371,19 @@ search and language; theme-switcher.js manages its own menu.
     height: 1.1rem;
 }
 
-.theme-switcher__button--resolved-light .theme-switcher__button-icon--sun,
-.theme-switcher__button--resolved-dark .theme-switcher__button-icon--moon {
-    display: inline-flex;
-}
-
-.language-switcher__menu,
-.theme-switcher__menu {
+header [data-dropdown-menu] {
     position: absolute;
     top: calc(100% + 0.55rem);
     right: 0;
     display: none;
+    border-radius: 1rem;
+}
+
+.language-switcher__menu,
+.theme-switcher__menu {
     min-width: 11rem;
     padding: 0.38rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
     background: color-mix(in srgb, var(--surface-card) 95%, transparent);
-    backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-soft);
 }
 
 .language-switcher__menu.is-open,
@@ -432,19 +403,11 @@ search and language; theme-switcher.js manages its own menu.
     width: 100%;
     padding: 0.58rem 0.72rem;
     border: 1px solid transparent;
-    border-radius: 0.8rem;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-faint);
     text-align: left;
     cursor: pointer;
-}
-
-.language-switcher__option:hover,
-.language-switcher__option:focus-visible,
-.theme-switcher__option:hover,
-.theme-switcher__option:focus-visible {
-    background: var(--accent-soft);
-    color: var(--text-main);
 }
 
 .language-switcher__option.is-active,
@@ -454,8 +417,7 @@ search and language; theme-switcher.js manages its own menu.
     color: var(--text-main);
 }
 
-.theme-switcher__option.is-active .theme-switcher__option-icon,
-.theme-switcher__option.is-active .theme-switcher__option-label {
+.theme-switcher__option.is-active :is(.theme-switcher__option-icon, .theme-switcher__option-label) {
     color: var(--link-strong);
 }
 
@@ -493,17 +455,9 @@ SITE SEARCH
 *******************************************************************************/
 
 .site-search__panel {
-    position: absolute;
-    top: calc(100% + 0.55rem);
-    right: 0;
-    display: none;
     width: min(22rem, calc(100vw - 2rem));
     padding: 0.45rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
     background: color-mix(in srgb, var(--surface-card) 96%, transparent);
-    backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-soft);
 }
 
 .site-search__panel.is-open {
@@ -587,8 +541,7 @@ SITE SEARCH
     cursor: pointer;
 }
 
-.site-search__button:hover,
-.site-search__button:focus-visible {
+:is(.site-search__button, .site-search-result):is(:hover, :focus-visible) {
     background: var(--accent-soft);
 }
 
@@ -622,11 +575,6 @@ SITE SEARCH
     border-radius: 0.9rem;
     background: transparent;
     color: var(--text-main);
-}
-
-.site-search-result:hover,
-.site-search-result:focus-visible {
-    background: var(--accent-soft);
 }
 
 .site-search-result__header {
@@ -698,9 +646,13 @@ HOME
     font-size: 1.08rem;
 }
 
-.locale-gateway__links {
+.locale-gateway__links,
+.home-links {
     display: grid;
     gap: 0.9rem;
+}
+
+.locale-gateway__links {
     margin: 1.4rem 0 0;
 }
 
@@ -726,12 +678,7 @@ HOME
     min-width: 0;
 }
 
-.home-hero__copy h2 {
-    margin-top: 0;
-}
-
 .home-hero__profile {
-    align-self: start;
     justify-self: center;
     width: 20rem;
 }
@@ -747,15 +694,12 @@ HOME
 }
 
 .home-links {
-    display: grid;
-    gap: 0.9rem;
     margin: 1.35rem 0 2rem;
 }
 
 /* Cards shared by home links and content entries. */
 .home-link,
 .content-card {
-    display: block;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface-card);
@@ -764,13 +708,11 @@ HOME
 }
 
 .home-link {
+    display: block;
     padding: 1rem 1.15rem;
 }
 
-.home-link:hover,
-.home-link:focus-visible,
-.content-card:hover,
-.content-card:focus-visible {
+:is(.home-link, .content-card):is(:hover, :focus-visible) {
     border-color: var(--border-strong);
     transform: translateY(-1px);
 }
@@ -812,8 +754,6 @@ CONTENT ENTRY CARDS
     line-height: 1.5;
 }
 
-.content-card__thumb,
-.content-card__body,
 .content-card__label,
 .content-card__title,
 .content-card__description {
@@ -831,9 +771,7 @@ CONTENT ENTRY CARDS
 .content-card__thumb img {
     display: block;
     width: 100%;
-    height: auto;
     max-height: none;
-    margin: 0;
 }
 
 .content-card__label {
@@ -871,16 +809,20 @@ DOCS
     background: var(--surface-soft);
 }
 
-.doc-toc__title {
-    margin-bottom: 0.35rem;
-    color: var(--text-faint);
+.docs-landing__empty {
+    color: var(--text-muted);
+}
+
+.doc-toc__title,
+.callout__title {
     font-size: 0.88rem;
     font-weight: 700;
     letter-spacing: 0.02em;
 }
 
-.doc-toc nav[role="doc-toc"] {
-    margin: 0;
+.doc-toc__title {
+    margin-bottom: 0.35rem;
+    color: var(--text-faint);
 }
 
 .doc-toc ol {
@@ -917,8 +859,7 @@ html[lang="zh"] .doc-toc li {
     font-weight: 600;
 }
 
-.doc-toc a:hover,
-.doc-toc a:focus-visible {
+.doc-toc a:is(:hover, :focus-visible) {
     color: var(--link-strong);
 }
 
@@ -936,9 +877,6 @@ html[lang="zh"] .doc-toc li {
 .callout__title {
     margin-bottom: 0.3rem;
     color: var(--callout-accent);
-    font-size: 0.88rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
 }
 
 .callout__body > :first-child {
@@ -949,14 +887,12 @@ html[lang="zh"] .doc-toc li {
     margin-bottom: 0;
 }
 
-.callout__body p,
-.callout__body li {
+.callout__body :is(p, li) {
     font-size: 1.02rem;
     line-height: 1.7;
 }
 
-html[lang="zh"] .callout__body p,
-html[lang="zh"] .callout__body li {
+html[lang="zh"] .callout__body :is(p, li) {
     font-size: 0.96rem;
     line-height: 1.72;
 }
@@ -975,33 +911,23 @@ html[lang="zh"] .callout__body li {
     justify-content: center;
     margin: 1.35rem 0 1.75rem;
     padding: 0.95rem 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border-block: 1px solid var(--border);
 }
 
-.series-nav__link {
+.series-nav__link,
+.series-begin__link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.35rem 0.8rem;
     border-radius: 999px;
-    background: var(--surface-soft);
     color: var(--text-main);
-    font-size: 0.94rem;
     font-weight: 700;
 }
 
-.series-nav__link:hover,
-.series-nav__link:focus-visible {
-    background: var(--accent-soft);
-    color: var(--link-strong);
-}
-
-.series-nav__link--home,
-.series-nav__link--home:hover,
-.series-nav__link--home:focus-visible {
-    background: var(--accent-soft);
-    color: var(--link);
+.series-nav__link {
+    padding: 0.35rem 0.8rem;
+    background: var(--surface-soft);
+    font-size: 0.94rem;
 }
 
 .series-begin {
@@ -1009,23 +935,21 @@ html[lang="zh"] .callout__body li {
 }
 
 .series-begin__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     padding: 0.72rem 1.18rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
     background: var(--surface-card);
     box-shadow: var(--shadow-card);
-    color: var(--text-main);
     font-size: 0.98rem;
-    font-weight: 700;
 }
 
-.series-begin__link:hover,
-.series-begin__link:focus-visible {
+:is(.series-nav__link, .series-begin__link):where(:hover, :focus-visible) {
     background: var(--accent-soft);
     color: var(--link-strong);
+}
+
+.series-nav__link--home {
+    background: var(--accent-soft);
+    color: var(--link);
 }
 
 
@@ -1051,12 +975,12 @@ article table {
     line-height: 1.5;
 }
 
-article .table-wrap {
+article .table-wrap,
+article .table-pair {
     margin: 1.35rem 0 1.6rem;
 }
 
-article th,
-article td {
+article :is(th, td) {
     padding: 0.42rem 0.7rem;
     text-align: left;
     vertical-align: top;
@@ -1090,7 +1014,6 @@ article .table-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
-    margin: 1.35rem 0 1.6rem;
 }
 
 article .table-pair > figure {
@@ -1130,8 +1053,6 @@ article :is(p, li, td, th) code {
 }
 
 article pre code {
-    padding: 0;
-    background: none;
     font-size: inherit;
 }
 
@@ -1180,7 +1101,7 @@ article figure {
 
 /* Typst emits figure images as `display: block` with an explicit width, so
    centering them needs auto margins; text-align only covers inline content. */
-figure > img {
+figure > :is(img, svg) {
     margin-inline: auto;
 }
 
@@ -1202,7 +1123,6 @@ figure > svg {
     color: var(--text-faint);
     font-size: 0.88rem;
     line-height: 1.55;
-    text-align: center;
 }
 
 /* Table captions sit above the table (see template-figures in config.typ):
@@ -1246,8 +1166,7 @@ figure > svg {
     z-index: 40;
 }
 
-.sidenote:hover .sidenote__body,
-.sidenote:focus-within .sidenote__body {
+.sidenote:is(:hover, :focus-within) .sidenote__body {
     display: block;
 }
 
@@ -1292,7 +1211,6 @@ RESPONSIVE
     }
 
     .site-nav__controls {
-        justify-content: flex-end;
         margin-left: 0;
     }
 }
@@ -1302,10 +1220,7 @@ RESPONSIVE
         hyphens: auto;
     }
 
-    .home-hero {
-        grid-template-columns: 1fr;
-    }
-
+    .home-hero,
     article .table-pair {
         grid-template-columns: 1fr;
     }

@@ -1,24 +1,5 @@
-#import "../../index.typ": (
-  definition, doc-toc, example, note, series-context, series-navbar,
-  template, tip, warning,
-)
-#import "../series.typ": arch-notes-series
 #import "../_defs.typ": *
-#import "@preview/tablem:0.3.0": three-line-table
-#show: template.with(
-  locale: "en",
-  route: "docs/arch-notes/10-decoupled-access-execute/",
-  title: "Decoupled Access-Execute",
-)
-
-#let series = arch-notes-series
-#let nav = series-context(series, "docs/arch-notes/10-decoupled-access-execute/")
-
-= Decoupled Access-Execute
-
-#series-navbar("en", nav)
-
-#doc-toc("en")
+#show: chapter.with(path("."))
 
 == Decoupled Access/Execute (DAE)
 
@@ -114,4 +95,3 @@ Modern processors use the same principle internally even without a DAE ISA. Inte
   | How are rates balanced? | Keeps both streams productive | One stream permanently backpressures the other |
 ]
 
-#series-navbar("en", nav)

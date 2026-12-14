@@ -1,115 +1,51 @@
 (function () {
+  const root = document.querySelector(".site-search");
+  if (!root) {
+    return;
+  }
+
   const QUICK_RESULT_LIMIT = 5;
   const FULL_RESULT_LIMIT = 20;
+  const input = root.querySelector(".site-search__input");
+  const template = root.querySelector("#site-search-result-template");
+  const labels = root.dataset;
+  const sections = {
+    docs: labels.searchSectionDocs,
+    blog: labels.searchSectionBlog,
+    about: labels.searchSectionAbout,
+  };
   let pagefindPromise = null;
 
-  function normalizeQuery(value) {
-    return typeof value === "string" ? value.trim() : "";
-  }
-
-  function localeFromRoot(root) {
-    return (root && root.dataset && root.dataset.searchLocale) || document.documentElement.lang || "en";
-  }
-
-  function localeLabelForUrl(url) {
-    return /^\/zh(\/|$)/.test(url) ? "中" : "EN";
-  }
-
-  function sectionKeyForUrl(url) {
-    const match = /^\/(en|zh)(?:\/([^/?#]+))?/.exec(url);
-    if (!match) {
-      return "home";
-    }
-
-    return match[2] || "home";
-  }
-
-  function labelsFromRoot(root) {
-    const dataset = (root && root.dataset) || {};
-
-    return {
-      results: dataset.searchResultsLabel || "Search Results",
-      hint: dataset.searchHintLabel || "Enter keywords to search across the whole site.",
-      loading: dataset.searchLoadingLabel || "Searching...",
-      empty: dataset.searchEmptyLabel || "No results found.",
-      error: dataset.searchErrorLabel || "Search is temporarily unavailable.",
-      sections: {
-        home: dataset.searchSectionHome || "Home",
-        docs: dataset.searchSectionDocs || "Docs",
-        blog: dataset.searchSectionBlog || "Blog",
-        cv: dataset.searchSectionCv || "CV",
-      },
-    };
-  }
-
-  function buildSearchPageUrl(root, query) {
-    const locale = localeFromRoot(root);
-    const basePath = "/" + locale + "/search/";
-    const term = normalizeQuery(query);
-
-    if (!term) {
-      return basePath;
-    }
-
-    return basePath + "?q=" + encodeURIComponent(term);
-  }
-
-  async function loadPagefind() {
+  function loadPagefind() {
     if (!pagefindPromise) {
-      pagefindPromise = (async function () {
-        const pagefind = await import("/pagefind/pagefind.js");
-        if (typeof pagefind.options === "function") {
-          await pagefind.options({ baseUrl: "/" });
-        }
-        if (typeof pagefind.init === "function") {
-          await pagefind.init();
-        }
+      pagefindPromise = import("/pagefind/pagefind.js").then(async function (pagefind) {
+        await pagefind.options({ baseUrl: "/" });
+        await pagefind.init();
         return pagefind;
-      })();
+      });
     }
 
     return pagefindPromise;
   }
 
-  function clearNode(node) {
-    while (node && node.firstChild) {
-      node.removeChild(node.firstChild);
-    }
-  }
+  async function fetchResults(query, limit, debounce) {
+    const pagefind = await loadPagefind();
+    const search = debounce
+      ? await pagefind.debouncedSearch(query)
+      : await pagefind.search(query);
 
-  function setDropdownOpen(dropdown, isOpen) {
-    if (!dropdown) {
-      return;
-    }
-
-    if (isOpen) {
-      dropdown.removeAttribute("hidden");
-    } else {
-      dropdown.setAttribute("hidden", "hidden");
-    }
-  }
-
-  function setStatus(node, message) {
-    if (node) {
-      node.textContent = message;
-    }
-  }
-
-  function sectionLabelForUrl(url, labels) {
-    const sectionKey = sectionKeyForUrl(url);
-    return labels.sections[sectionKey] || labels.sections.home;
-  }
-
-  function titleForResult(result) {
-    if (result && result.meta && result.meta.title) {
-      return result.meta.title;
+    // Pagefind cancels a debounced search when a newer query arrives.
+    if (search === null) {
+      return null;
     }
 
-    return result && result.url ? result.url : "";
+    return Promise.all(search.results.slice(0, limit).map(function (entry) {
+      return entry.data();
+    }));
   }
 
-  function renderResults(target, template, results, labels) {
-    clearNode(target);
+  function renderResults(target, results) {
+    target.textContent = "";
 
     results.forEach(function (result) {
       const fragment = template.content.cloneNode(true);
@@ -118,169 +54,110 @@
       const section = fragment.querySelector(".site-search-result__section");
       const locale = fragment.querySelector(".site-search-result__locale");
       const excerpt = fragment.querySelector(".site-search-result__excerpt");
+      const [, language, sectionKey] = result.url.split("/");
 
       link.href = result.url;
-      title.textContent = titleForResult(result);
-      section.textContent = sectionLabelForUrl(result.url, labels);
-      locale.textContent = localeLabelForUrl(result.url);
+      title.textContent = (result.meta && result.meta.title) || result.url;
+      section.textContent = sections[sectionKey] || labels.searchSectionHome;
+      locale.textContent = language === "zh" ? "中" : "EN";
       excerpt.innerHTML = result.excerpt || "";
 
       target.appendChild(fragment);
     });
   }
 
-  async function fetchResults(query, limit, useDebouncedSearch) {
-    const pagefind = await loadPagefind();
-    const searchFn = useDebouncedSearch && typeof pagefind.debouncedSearch === "function"
-      ? pagefind.debouncedSearch.bind(pagefind)
-      : pagefind.search.bind(pagefind);
-    const search = await searchFn(query);
-
-    if (search === null) {
-      return null;
-    }
-
-    const matches = search && Array.isArray(search.results) ? search.results : [];
-    return Promise.all(matches.slice(0, limit).map(function (entry) {
-      return entry.data();
-    }));
-  }
-
-  function attachTopBarSearch(root) {
+  function attachTopBarSearch() {
     const form = root.querySelector(".site-search__form");
-    const input = root.querySelector(".site-search__input");
     const dropdown = root.querySelector(".site-search__dropdown");
     const status = root.querySelector(".site-search__status");
     const results = root.querySelector(".site-search__results");
-    const template = root.querySelector("#site-search-result-template");
-    const labels = labelsFromRoot(root);
     let requestId = 0;
 
-    if (!form || !input || !dropdown || !status || !results || !template) {
-      return;
-    }
-
     async function runQuery() {
-      const query = normalizeQuery(input.value);
-
+      const query = input.value.trim();
+      const currentRequestId = ++requestId;
+      dropdown.hidden = !query;
+      results.textContent = "";
+      status.textContent = query ? labels.searchLoadingLabel : "";
       if (!query) {
-        clearNode(results);
-        setStatus(status, "");
-        setDropdownOpen(dropdown, false);
         return;
       }
 
-      const currentRequestId = ++requestId;
-      setDropdownOpen(dropdown, true);
-      clearNode(results);
-      setStatus(status, labels.loading);
-
       try {
         const fetched = await fetchResults(query, QUICK_RESULT_LIMIT, true);
-
         if (currentRequestId !== requestId || fetched === null) {
           return;
         }
 
         if (fetched.length === 0) {
-          setStatus(status, labels.empty);
+          status.textContent = labels.searchEmptyLabel;
           return;
         }
 
-        setStatus(status, labels.results);
-        renderResults(results, template, fetched, labels);
+        status.textContent = labels.searchResultsLabel;
+        renderResults(results, fetched);
       } catch (_) {
-        if (currentRequestId !== requestId) {
-          return;
+        if (currentRequestId === requestId) {
+          status.textContent = labels.searchErrorLabel;
         }
-
-        setStatus(status, labels.error);
       }
     }
 
     form.addEventListener("submit", function (event) {
-      const query = normalizeQuery(input.value);
-
       event.preventDefault();
-
-      if (!query) {
-        setDropdownOpen(dropdown, false);
-        return;
+      const query = input.value.trim();
+      if (query) {
+        window.location.assign(form.action + "?q=" + encodeURIComponent(query));
+      } else {
+        dropdown.hidden = true;
       }
-
-      window.location.assign(buildSearchPageUrl(root, query));
     });
 
     input.addEventListener("focus", function () {
-      loadPagefind().catch(function () {
-        /* Runtime error is surfaced through explicit search attempts. */
-      });
-
-      if (normalizeQuery(input.value)) {
+      if (input.value.trim()) {
         runQuery();
+      } else {
+        loadPagefind().catch(function () {
+          /* A search attempt will show the error to the reader. */
+        });
       }
     });
 
-    input.addEventListener("input", function () {
-      runQuery();
-    });
+    input.addEventListener("input", runQuery);
 
     document.addEventListener("click", function (event) {
       if (!root.contains(event.target)) {
-        setDropdownOpen(dropdown, false);
+        dropdown.hidden = true;
       }
     });
   }
 
-  function setSearchPageStatus(results, message) {
-    results.innerHTML = '<p class="search-page__status"></p>';
-    results.firstChild.textContent = message;
-  }
-
-  function attachSearchPage(root) {
-    const results = document.getElementById("search-results");
-    const template = root ? root.querySelector("#site-search-result-template") : null;
-    const input = root ? root.querySelector(".site-search__input") : null;
-    const labels = labelsFromRoot(root);
-    const params = new URLSearchParams(window.location.search || "");
-    const query = normalizeQuery(params.get("q"));
-
-    if (!results || !template) {
-      return;
-    }
-
-    if (input) {
-      input.value = query;
-    }
-
+  async function attachSearchPage(results) {
+    const params = new URLSearchParams(window.location.search);
+    const query = (params.get("q") || "").trim();
+    const status = results.querySelector(".search-page__status");
+    input.value = query;
     if (!query) {
-      setSearchPageStatus(results, labels.hint);
+      status.textContent = labels.searchHintLabel;
       return;
     }
 
-    setSearchPageStatus(results, labels.loading);
-
-    fetchResults(query, FULL_RESULT_LIMIT, false)
-      .then(function (fetched) {
-        if (!fetched || fetched.length === 0) {
-          setSearchPageStatus(results, labels.empty);
-          return;
-        }
-
-        clearNode(results);
-        renderResults(results, template, fetched, labels);
-      })
-      .catch(function () {
-        setSearchPageStatus(results, labels.error);
-      });
+    status.textContent = labels.searchLoadingLabel;
+    try {
+      const fetched = await fetchResults(query, FULL_RESULT_LIMIT, false);
+      if (fetched.length === 0) {
+        status.textContent = labels.searchEmptyLabel;
+        return;
+      }
+      renderResults(results, fetched);
+    } catch (_) {
+      status.textContent = labels.searchErrorLabel;
+    }
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    const root = document.querySelector(".site-search");
-
-    if (root) {
-      attachTopBarSearch(root);
-      attachSearchPage(root);
-    }
-  });
+  attachTopBarSearch();
+  const searchPage = document.getElementById("search-results");
+  if (searchPage) {
+    attachSearchPage(searchPage);
+  }
 })();

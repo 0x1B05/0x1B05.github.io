@@ -1,14 +1,12 @@
 #let site-name = "0x1B05"
-#let footer-year = "2026"
+#let footer-year = str(datetime.today().year())
 
 // --- URL helpers ---
 
 #let site-home-url() = "/"
 #let site-url(path) = "/" + path
 
-#let normalize-route(route) = if route == "" {
-  ""
-} else if route.ends-with("/") {
+#let normalize-route(route) = if route == "" or route.ends-with("/") {
   route
 } else {
   route + "/"
@@ -16,14 +14,7 @@
 
 #let locale-root(locale) = site-url(locale + "/")
 
-#let locale-url(locale, route: "") = {
-  let normalized = normalize-route(route)
-  if normalized == "" {
-    locale-root(locale)
-  } else {
-    locale-root(locale) + normalized
-  }
-}
+#let locale-url(locale, route: "") = locale-root(locale) + normalize-route(route)
 
 // --- Localized copy ---
 
@@ -31,7 +22,7 @@
   zh: (
     nav_docs: "文档",
     nav_blog: "博客",
-    nav_cv: "简历",
+    nav_about: "关于",
     docs_toc: "目录",
     callout_note: "备注",
     callout_tip: "提示",
@@ -39,6 +30,7 @@
     callout_definition: "定义",
     callout_warning: "注意",
     series_begin: "开始阅读这个系列",
+    series_chapter: n => "第 " + str(n) + " 章",
     series_home: "系列首页",
     series_previous: "上一章",
     series_next: "下一章",
@@ -58,14 +50,20 @@
     search_section_home: "首页",
     search_section_docs: "文档",
     search_section_blog: "博客",
-    search_section_cv: "简历",
+    search_section_about: "关于",
+    docs_series: "系列",
+    docs_notes: "短文",
+    docs_empty: "这里还没有内容。",
+    home_docs_desc: "成体系的笔记和系列文章。",
+    home_blog_desc: "短一些的文章和笔记。",
+    home_about_desc: "背景和最近在做的事。",
     footer_label: "个人博客",
     footer_tagline: "一个用于发布个人文章、笔记与文档的网站。",
   ),
   en: (
     nav_docs: "Docs",
     nav_blog: "Blog",
-    nav_cv: "CV",
+    nav_about: "About",
     docs_toc: "Contents",
     callout_note: "Note",
     callout_tip: "Tip",
@@ -73,6 +71,7 @@
     callout_definition: "Definition",
     callout_warning: "Warning",
     series_begin: "Begin the series!",
+    series_chapter: n => "Chapter " + str(n),
     series_home: "Series homepage",
     series_previous: "Previous",
     series_next: "Next",
@@ -92,7 +91,13 @@
     search_section_home: "Home",
     search_section_docs: "Docs",
     search_section_blog: "Blog",
-    search_section_cv: "CV",
+    search_section_about: "About",
+    docs_series: "Series",
+    docs_notes: "Short Notes",
+    docs_empty: "Nothing here yet.",
+    home_docs_desc: "Structured notes and series.",
+    home_blog_desc: "Shorter posts and notes.",
+    home_about_desc: "Background and recent work.",
     footer_label: "Personal site",
     footer_tagline: "Personal essays, notes, and documentation.",
   ),
@@ -124,7 +129,7 @@
     #html.elem(
       "path",
       attrs: (
-        d: theme-icon-paths.at(kind, default: theme-icon-paths.system),
+        d: theme-icon-paths.at(kind),
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
       ),
@@ -187,13 +192,7 @@
 }
 
 #let theme-switcher-option(kind, label) = {
-  let icon = if kind == "light" {
-    "sun"
-  } else if kind == "dark" {
-    "moon"
-  } else {
-    "system"
-  }
+  let icon = (light: "sun", dark: "moon", system: "system").at(kind)
 
   html.button(
     type: "button",
@@ -238,7 +237,6 @@
     "div",
     attrs: (
       class: "site-search",
-      "data-search-locale": locale,
       "data-search-results-label": copy.search_results,
       "data-search-hint-label": copy.search_hint,
       "data-search-loading-label": copy.search_loading,
@@ -247,7 +245,7 @@
       "data-search-section-home": copy.search_section_home,
       "data-search-section-docs": copy.search_section_docs,
       "data-search-section-blog": copy.search_section_blog,
-      "data-search-section-cv": copy.search_section_cv,
+      "data-search-section-about": copy.search_section_about,
       "data-dropdown": "",
     ),
   )[
@@ -310,8 +308,7 @@
         #for entry in links {
           let href = entry.at(0)
           let title = entry.at(1)
-          let kind = if entry.len() > 2 { entry.at(2) } else { "default" }
-          nav-link(href, title, kind: kind)
+          nav-link(href, title, kind: entry.at(2, default: "default"))
         }
       ]
       #if locale != none [
@@ -358,11 +355,67 @@
   ]
 ]
 
-#let doc-toc(locale) = {
-  let copy = locale-copy(locale)
+// Home-page link card. With `eyebrow:` it doubles as the locale-gateway entry
+// (class locale-entry), so the gateway page and the home pages share one card.
+#let home-link(href, title, description, eyebrow: none) = html.a(
+  href: href,
+  class: if eyebrow == none { "home-link" } else { "home-link locale-entry" },
+)[
+  #if eyebrow != none [
+    #html.span(class: "locale-entry__eyebrow")[#eyebrow]
+  ]
+  #html.span(class: "home-link__title")[#title]
+  #html.span(class: "home-link__description")[#description]
+]
 
+// The three home-page cards, labeled from locale-copy so they cannot drift
+// from the header navigation.
+#let home-links(locale) = {
+  let copy = locale-copy(locale)
+  html.div(class: "home-links")[
+    #home-link(locale-url(locale, route: "docs/"), copy.nav_docs, copy.home_docs_desc)
+    #home-link(locale-url(locale, route: "blog/"), copy.nav_blog, copy.home_blog_desc)
+    #home-link(locale-url(locale, route: "about/"), copy.nav_about, copy.home_about_desc)
+  ]
+}
+
+#let entry-cards(entries, label: none) = html.div(class: "content-grid")[
+  #for entry in entries [
+    #content-card(
+      locale-url(entry.locale, route: entry.route),
+      entry.thumbnail,
+      entry.title,
+      entry.summary,
+      label: entry.at("label", default: label),
+    )
+  ]
+]
+
+#let docs-landing(locale, series-registry, note-registry) = {
+  let copy = locale-copy(locale)
+  if series-registry.len() == 0 and note-registry.len() == 0 {
+    html.p(class: "docs-landing__empty")[#copy.docs_empty]
+  }
+  if series-registry.len() > 0 [
+    == #copy.docs_series
+
+    #entry-cards(series-registry, label: copy.docs_series)
+  ]
+  if note-registry.len() > 0 [
+    == #copy.docs_notes
+
+    #entry-cards(note-registry)
+  ]
+}
+
+#let doc-toc(locale: none) = {
   html.elem("nav", attrs: (class: "doc-toc"))[
-    #html.div(class: "doc-toc__title")[#copy.docs_toc]
+    #html.div(class: "doc-toc__title")[
+      #context {
+        let l = if locale != none { locale } else { text.lang }
+        locale-copy(l).docs_toc
+      }
+    ]
     #outline(
       title: none,
       target: heading.where(level: 2).or(heading.where(level: 3)),
@@ -380,20 +433,28 @@
   #html.div(class: "callout__body")[#body]
 ]
 
-#let callout-kind(kind, body, title: auto, locale: "en") = {
-  let resolved-title = if title == auto { locale-copy(locale).at("callout_" + kind) } else { title }
+// The default title follows the page locale: the whole lookup lives in one
+// `context` block so it is realized at layout time, where text.lang (set by
+// site-web) is available. Pass `locale:` only to override it explicitly.
+#let callout-kind(kind, body, title: auto, locale: none) = {
+  let resolved-title = if title != auto { title } else {
+    context {
+      let l = if locale != none { locale } else { text.lang }
+      locale-copy(l).at("callout_" + kind)
+    }
+  }
   callout(kind, resolved-title, body)
 }
 
-#let note(body, title: auto, locale: "en") = callout-kind("note", body, title: title, locale: locale)
+#let note(body, title: auto, locale: none) = callout-kind("note", body, title: title, locale: locale)
 
-#let tip(body, title: auto, locale: "en") = callout-kind("tip", body, title: title, locale: locale)
+#let tip(body, title: auto, locale: none) = callout-kind("tip", body, title: title, locale: locale)
 
-#let example(body, title: auto, locale: "en") = callout-kind("example", body, title: title, locale: locale)
+#let example(body, title: auto, locale: none) = callout-kind("example", body, title: title, locale: locale)
 
-#let definition(body, title: auto, locale: "en") = callout-kind("definition", body, title: title, locale: locale)
+#let definition(body, title: auto, locale: none) = callout-kind("definition", body, title: title, locale: locale)
 
-#let warning(body, title: auto, locale: "en") = callout-kind("warning", body, title: title, locale: locale)
+#let warning(body, title: auto, locale: none) = callout-kind("warning", body, title: title, locale: locale)
 
 // --- Notes and figures ---
 
@@ -477,26 +538,39 @@
 
 // --- Series navigation ---
 
-#let series-context(series, route) = {
-  let normalized = normalize-route(route)
-  let chapter-index = series.chapters.position(chapter => chapter.route == normalized)
-  let previous = if chapter-index != none and chapter-index > 0 {
-    series.chapters.at(chapter-index - 1)
-  } else {
-    none
-  }
-  let next = if chapter-index != none and chapter-index + 1 < series.chapters.len() {
-    series.chapters.at(chapter-index + 1)
-  } else {
-    none
-  }
+#let chapter-route(series, chapter) = series.route + chapter.slug + "/"
 
+#let series-cards(series) = {
+  let chapter-label = locale-copy(series.locale).series_chapter
+  html.div(class: "content-grid")[
+    #for (number, chapter) in series.chapters.enumerate(start: 1) [
+      #content-card(
+        locale-url(series.locale, route: chapter-route(series, chapter)),
+        series.thumbnail,
+        chapter.title,
+        chapter.summary,
+        label: chapter-label(number),
+      )
+    ]
+  ]
+}
+
+// Each chapter evaluates path(".") in its own index.typ. Paths built here
+// resolve relative to config.typ at the root of the site.
+#let series-context(series, directory) = {
+  let chapters = series.chapters
+  let matches = chapters.enumerate().filter(((_, chapter)) => {
+    path("content/" + series.locale + "/" + chapter-route(series, chapter)) == directory
+  })
+  assert(
+    matches.len() == 1,
+    message: "Expected one entry in series.typ for " + repr(directory) + ", found " + str(matches.len()),
+  )
+  let (index, current) = matches.first()
   (
-    series: series,
-    chapter-index: chapter-index,
-    previous: previous,
-    next: next,
-    home_route: series.route,
+    current: current,
+    previous: if index > 0 { chapters.at(index - 1) },
+    next: chapters.at(index + 1, default: none),
   )
 }
 
@@ -511,23 +585,24 @@
   ]
 }
 
-#let series-navbar(locale, context_) = {
+#let series-navbar(series, nav) = {
+  let locale = series.locale
   let copy = locale-copy(locale)
 
   html.nav(class: "series-nav")[
-    #if context_.previous != none [
+    #if nav.previous != none [
       #html.a(
-        href: locale-url(locale, route: context_.previous.route),
+        href: locale-url(locale, route: chapter-route(series, nav.previous)),
         class: "series-nav__link series-nav__link--previous",
       )[#("« " + copy.series_previous)]
     ]
     #html.a(
-      href: locale-url(locale, route: context_.home_route),
+      href: locale-url(locale, route: series.route),
       class: "series-nav__link series-nav__link--home",
     )[#copy.series_home]
-    #if context_.next != none [
+    #if nav.next != none [
       #html.a(
-        href: locale-url(locale, route: context_.next.route),
+        href: locale-url(locale, route: chapter-route(series, nav.next)),
         class: "series-nav__link series-nav__link--next",
       )[#(copy.series_next + " »")]
     ]
@@ -542,6 +617,7 @@
   lang: "en",
   locale: none,
   route: "",
+  alternate-route: auto,
   footer-locale: none,
   head-scripts: (),
   body-scripts: (),
@@ -579,19 +655,21 @@
       })
 
       html.body({
-        make-header(header-links, locale: locale, route: route)
+        let destination = if alternate-route == auto { route } else { alternate-route }
+        make-header(header-links, locale: locale, route: destination)
         html.article(
           html.section({
             content
             site-footer(resolved-footer-locale)
           }),
         )
-        // Deferred by placement: these attach via DOMContentLoaded, so loading
-        // them after the content keeps the first paint unblocked.
-        html.script(src: site-url("assets/dropdown.js"))
-        html.script(src: site-url("assets/theme-switcher.js"))
-        html.script(src: site-url("assets/language-switcher.js"))
-        html.script(src: site-url("assets/search.js"))
+        // The header controls are in the DOM before these scripts run.
+        if locale != none {
+          html.script(src: site-url("assets/dropdown.js"))
+          html.script(src: site-url("assets/theme-switcher.js"))
+          html.script(src: site-url("assets/language-switcher.js"))
+          html.script(src: site-url("assets/search.js"))
+        }
         for (script-link) in body-scripts {
           html.script(src: script-link)
         }
@@ -614,7 +692,7 @@
       (locale-url(locale), brand-logo(), "brand"),
       (locale-url(locale, route: "docs/"), copy.nav_docs, "default"),
       (locale-url(locale, route: "blog/"), copy.nav_blog, "default"),
-      (locale-url(locale, route: "cv/"), copy.nav_cv, "default"),
+      (locale-url(locale, route: "about/"), copy.nav_about, "default"),
     )
   } else {
     header-links
@@ -629,4 +707,42 @@
     footer-locale: locale,
     ..options,
   )(body)
+}
+
+#let entry-page(entry, body) = {
+  show: template.with(
+    locale: entry.locale,
+    title: entry.title,
+    route: entry.route,
+    alternate-route: entry.at("alternate-route", default: auto),
+  )
+  heading(level: 1, entry.title)
+  body
+}
+
+#let section-page(locale, section, body) = entry-page((
+  locale: locale,
+  route: section + "/",
+  title: locale-copy(locale).at("nav_" + section),
+), body)
+
+#let series-index(series, body) = {
+  show: entry-page.with(series)
+  doc-toc()
+  body
+  if series.chapters.len() > 0 {
+    series-begin(series.locale, chapter-route(series, series.chapters.first()))
+  }
+}
+
+#let series-chapter(series, directory, body) = {
+  let nav = series-context(series, directory)
+  show: entry-page.with(series + (
+    title: nav.current.title,
+    route: chapter-route(series, nav.current),
+  ))
+  series-navbar(series, nav)
+  doc-toc()
+  body
+  series-navbar(series, nav)
 }

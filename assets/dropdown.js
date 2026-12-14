@@ -17,16 +17,12 @@
       button.setAttribute("aria-expanded", String(isOpen));
       menu.classList.toggle("is-open", isOpen);
 
-      if (isOpen && focusTarget && typeof focusTarget.focus === "function") {
+      if (isOpen && focusTarget) {
         focusTarget.focus();
       }
     }
 
-    button.addEventListener("click", function (event) {
-      if (event && typeof event.preventDefault === "function") {
-        event.preventDefault();
-      }
-
+    button.addEventListener("click", function () {
       setOpen(button.getAttribute("aria-expanded") !== "true");
     });
 
@@ -37,13 +33,11 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event && event.key === "Escape") {
+      if (event.key === "Escape") {
         setOpen(false);
       }
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("[data-dropdown]").forEach(attach);
-  });
+  document.querySelectorAll("[data-dropdown]").forEach(attach);
 })();

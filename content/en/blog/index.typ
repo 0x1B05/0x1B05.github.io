@@ -1,21 +1,5 @@
-#import "../index.typ": (
-  content-card, definition, example, locale-url, margin-note, note, sidenote,
-  table-pair, template, tip, warning,
-)
-#show: template.with(locale: "en", route: "blog/", title: "Blog")
+#import "../_site.typ": locale, section-page, entry-cards
+#import "./registry.typ": post-registry
+#show: section-page.with(locale, "blog")
 
-= Blog
-
-// TODO: one-sentence intro for this section.
-
-#html.div(class: "content-grid")[
-  // Add one content-card per post, newest first:
-  //
-  // #content-card(
-  //   locale-url("en", route: "blog/<slug>/"),
-  //   "<thumbnail.svg>",
-  //   "<post title>",
-  //   "<one-line summary>",
-  //   label: "<card label>",
-  // )
-]
+#entry-cards(post-registry)

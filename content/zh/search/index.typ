@@ -1,7 +1,7 @@
-#import "../index.typ": template
-#show: template.with(locale: "zh", route: "search/", title: "搜索")
+#import "../_site.typ": page, copy
+#show: page.with(route: "search/", title: copy.search_label)
 
-= 搜索结果
+= #copy.search_results
 
 #html.p(class: "search-page__intro")[
   在顶部搜索框中输入关键词，即可查看全站结果。

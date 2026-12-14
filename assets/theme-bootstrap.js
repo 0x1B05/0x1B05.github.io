@@ -1,23 +1,10 @@
 (function () {
-  const storageKey = "site-theme";
-  const root = document.documentElement;
-  const themeClassNames = ["theme-light", "theme-dark"];
-
-  function readStoredTheme() {
-    try {
-      return localStorage.getItem(storageKey) || "system";
-    } catch (_) {
-      return "system";
-    }
-  }
-
-  function applyTheme(theme) {
-    root.classList.remove(...themeClassNames);
-
+  try {
+    const theme = localStorage.getItem("site-theme");
     if (theme === "light" || theme === "dark") {
-      root.classList.add("theme-" + theme);
+      document.documentElement.classList.add("theme-" + theme);
     }
+  } catch (_) {
+    /* CSS follows the system preference when storage is unavailable. */
   }
-
-  applyTheme(readStoredTheme());
 })();

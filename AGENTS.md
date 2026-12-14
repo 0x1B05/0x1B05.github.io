@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This repository is the personal website `0x1B05.github.io` — a bilingual (English / Chinese) static site with notes, docs, blog posts, and a CV, published at `https://0x1B05.github.io/`.
+This repository is the personal website `0x1B05.github.io` — a bilingual (English / Chinese) static site with notes, docs, blog posts, and an about page, published at `https://0x1B05.github.io/`.
 
 The site is written in **Typst** and compiled to static HTML with `typst compile --features html --format html`. There is no traditional application runtime: the "source code" is Typst markup plus a small set of hand-written CSS/JS assets, and the build output (`_site/`) is deployed directly to GitHub Pages. Because this is a GitHub *user-site* repository, the site lives at the domain root — all internal URLs are written absolute against `/`, never against a project subpath.
 
@@ -23,44 +23,63 @@ The site is written in **Typst** and compiled to static HTML with `typst compile
   - `theme-bootstrap.js` — runs in `<head>` before first paint to apply the stored/system theme.
   - `theme-switcher.js`, `language-switcher.js`, `language-redirect.js`, `dropdown.js` — header controls and root-gateway redirect; `dropdown.js` drives every dropdown menu (language, theme, search) via `data-dropdown` attributes; preferences are persisted in `localStorage` under keys like `site-theme`.
   - `search.js` — client-side search UI backed by the Pagefind index at `/pagefind/`.
-  - Logos (`logo-light.svg`, `logo-dark.svg`), `profile.png`. Card thumbnails go in `assets/content-thumbnails/` (create it when you add the first card).
+  - Logos (`logo-light.svg`, `logo-dark.svg`), `profile.png`. Card thumbnails go in `assets/content-thumbnails/`.
 - `Makefile` — the entire build pipeline (see below).
 - `.github/workflows/deploy.yml` — CI/CD to GitHub Pages.
 - `_site/` — generated build output; never edit by hand. `.deps/` (typst-generated Make depfiles), `node_modules/`, `.reference/`, and `plans/` are also local-only and gitignored.
 
 ## Content model
 
-- Pages apply the shell with `#show: template.with(locale: "en" | "zh", route: "<path>/", title: "…")`. Routes are directory-style, must match the page's directory, and must end with a trailing slash.
-- Content directories and file slugs are kebab-case; blog post directories are named by topic slug (no date prefix).
-- English and Chinese trees must stay structurally mirrored; the header language switcher navigates to the *same route* in the opposite locale. (Current exception: `docs/arch-notes/` exists only in the en tree, since the source notes are English.)
-- Files the Makefile excludes from page compilation (they are imports/metadata, not pages): `series.typ`, `registry.typ`, and any file under a path component starting with `_` (`content/**/_*.typ` are shared Typst includes).
+- Pages use `content/**/index.typ` outside directories beginning with `_`. Keep page-local images in a sibling `imgs/` directory.
+- Use kebab-case slugs and name blog directories by topic. Each route matches the directory relative to its locale root and ends with a slash.
+- Mirror routes across languages by default. For single-language content, set `alternate-route: "docs/"` or `alternate-route: "blog/"` in its metadata to send readers to the other language's section. A series shares that setting with all its chapters.
+- Each locale's `_site.typ` re-exports `config.typ` and provides `locale`, localized `copy`, and the locale-bound `page` template. Import helpers from there so editing a landing page only rebuilds that page.
 
 ## Writing Content
 
 ### Anatomy of a page
 
-Every page is an `index.typ` in its own directory, with images in an `imgs/` subdirectory next to it:
+Use the locale's `page` template for custom pages such as `content/en/about/index.typ`, where the browser title and visible heading differ.
 
 ```typst
-#import "../index.typ": template
-#show: template.with(
-  locale: "en",          // or "zh"
-  route: "blog/<slug>/", // must match the directory, trailing slash
-  title: "<page title>",
-)
+#import "../_site.typ": page
+#show: page.with(route: "about/", title: "About Me")
 
-= <page title>
+= 0x1B05
 
 Content goes here.
 ```
 
-The relative import depth varies (`../index.typ`, `../../index.typ`, …) because each locale root re-exports the shell; importing from the nearest ancestor `index.typ` is what makes the dependency visible to the build.
+### Adding a blog post or standalone docs note
 
-### Adding a blog post
+1. Create `content/<locale>/blog/<slug>/_meta.typ` (or `docs/<slug>/_meta.typ` for a note). The page and its card share this entry. The card's `label` is optional.
 
-1. Create `content/<locale>/blog/<slug>/index.typ` using the page skeleton above (route `blog/<slug>/`). Put images in `content/<locale>/blog/<slug>/imgs/`.
-2. Add a card for it at the top of the grid in `content/<locale>/blog/index.typ` (newest first) — a commented example lives in that file.
-3. Mirror the same directory and card in the other locale.
+```typst
+#let entry = (
+  locale: "en",
+  title: "<post title>",
+  summary: "<one-line summary>",
+  route: "blog/my-post/",
+  thumbnail: "<thumbnail.svg>",
+)
+```
+
+2. Write the body in the adjacent `index.typ`. The template sets the browser title and renders the level-one heading.
+
+```typst
+#import "../../_site.typ": entry-page
+#import "./_meta.typ": entry
+#show: entry-page.with(entry)
+
+Content goes here.
+```
+
+3. Import the entry in the section's `registry.typ` and list it in display order. Use `post-registry` for posts (newest first) and `note-registry` for docs notes. See `content/en/docs/ai-inference/` and `content/en/docs/registry.typ` for a working example.
+
+```typst
+#import "./my-post/_meta.typ": entry as my-post
+#let post-registry = (my-post,)
+```
 
 ### Adding a docs series
 
@@ -69,102 +88,72 @@ A **series** is a directory `content/<locale>/docs/<series-slug>/` containing:
 1. `series.typ` — the series metadata (excluded from page compilation):
 
 ```typst
-#let my-series = (
-  id: "my-series",
+#let series = (
+  locale: "en",
   title: "<series title>",
   summary: "<one-line summary for the docs landing card>",
   route: "docs/my-series/",
   thumbnail: "<thumbnail.svg>",
-  begin-route: "docs/my-series/01-first/",
   chapters: (
     (
-      id: "first",
+      slug: "01-first",
       title: "<chapter title>",
       summary: "<one-line summary>",
-      route: "docs/my-series/01-first/",
-      order: 1,
     ),
     // more chapters, in reading order
   ),
 )
 ```
 
-2. Chapter pages `NN-<slug>/index.typ` (numbered prefixes keep reading order):
+2. Bind the chapter template in the series' `_defs.typ`. Add imports shared by chapters here.
 
 ```typst
-#import "../../index.typ": template, series-context, series-navbar, doc-toc
-#import "../series.typ": my-series
-#show: template.with(locale: "en", route: "docs/my-series/01-first/", title: "<chapter title>")
-
-#let series = my-series
-#let nav = series-context(series, "docs/my-series/01-first/")
-
-= <chapter title>
-
-#series-navbar("en", nav)
-
-#doc-toc("en")
-
-…content…
-
-#series-navbar("en", nav)
+#import "../../_site.typ": *
+#import "./series.typ": series
+#let chapter = series-chapter.with(series)
 ```
 
-`series-context` computes previous/next links from the `chapters` list, so the route given here must match the chapter's `route` in `series.typ` exactly.
-
-3. A series landing page `index.typ` in the series directory, which renders the chapter list from the same metadata:
+3. Chapter pages live at `<slug>/index.typ`. Each `slug` matches the whole directory name, including its numeric prefix. The order in `chapters` determines card numbering, previous and next links, and where reading starts.
 
 ```typst
-#import "../index.typ": template, content-card, locale-url, series-begin, doc-toc
-#import "./series.typ": my-series
-#show: template.with(locale: "en", route: "docs/my-series/", title: "<series title>")
+#import "../_defs.typ": *
+#show: chapter.with(path("."))
 
-#let series = my-series
+…content…
+```
 
-= <series title>
+Keep `path(".")` in the chapter's `index.typ` so it resolves to that directory. The template looks up exactly one matching chapter in `series.typ` and uses its title for both the browser tab and page heading. Add chapter-specific imports before the show rule.
 
-#doc-toc("en")
+4. Create the series landing page `index.typ` in the series directory.
+
+```typst
+#import "../../_site.typ": series-index, series-cards
+#import "./series.typ": series
+#show: series-index.with(series)
 
 <introduction>
 
 == Chapters
 
-#html.div(class: "content-grid")[
-  #for chapter in series.chapters [
-    #content-card(
-      locale-url("en", route: chapter.route),
-      "<thumbnail.svg>",
-      chapter.title,
-      chapter.summary,
-      label: "Chapter " + str(chapter.order),
-    )
-  ]
-]
-
-#series-begin("en", series.begin-route)
+#series-cards(series)
 ```
 
-4. Register the series in `content/<locale>/docs/registry.typ`: import `series.typ` and add it to `series-registry`. The docs landing page renders its cards from this registry.
-
-### Adding a standalone docs note
-
-1. Create `content/<locale>/docs/<slug>/index.typ` as a plain page (the `doc-toc` and callout re-exports can be imported from `../index.typ`).
-2. Append an entry to `note-registry` in `content/<locale>/docs/registry.typ` — a commented example lives in that file.
+5. In `content/<locale>/docs/registry.typ`, import the series with `#import "./my-series/series.typ": series as my-series` and add `my-series` to `series-registry`.
 
 ### Components and boxes
 
-Callouts (`note`, `tip`, `example`, `definition`, `warning`) render as titled boxes; the default title comes from `locale-copy` in `config.typ` and can be overridden with `title:`:
+Callouts (`note`, `tip`, `example`, `definition`, `warning`) render as titled boxes; the default title comes from `locale-copy` in `config.typ`, follows the page language automatically, and can be overridden with `title:`:
 
 ```typst
 #note[Something worth remembering.]
 #warning(title: "Do not do this")[The explanation.]
 ```
 
-Locale-bound callouts, `doc-toc`, and the series helpers are re-exported from each locale root (`content/<locale>/index.typ`) and again from each section landing page, so every page imports them from the nearest ancestor `index.typ` (blog posts use `../index.typ`, docs chapters `../../index.typ`, and so on). Importing from `config.typ` directly is only needed when building new kinds of pages; in that case pass `locale:` to callouts yourself.
+`site-web` sets `text(lang: …)`. Locale-aware components (`callout-kind`, `doc-toc`) read it through a `context` block at layout time. A local `set text(lang: "en")` scope, like the bibliography block in the zh about page, also changes the automatic locale inside that scope.
 
 Other building blocks:
 
-- `#doc-toc("en" | "zh")` — table of contents for the current page, used near the top of docs chapters and series landing pages.
+- `#doc-toc()` — table of contents for the current page, used near the top of docs chapters and series landing pages (the "Contents"/"目录" title follows the page language).
 - `#margin-note[…]` — small in-flow aside (also used for "further reading" link blocks). Numbered notes written as `#sidenote[…]` (`#footnote[…]` also works) render as superscript markers that reveal their body in a hover/focus popup, and figure captions render like a paper — above tables, below images and diagrams — the site does not use page-margin notes; the layout is a single centered column.
 - `#bibliography("refs.bib", title: none)` — paper citations; keep the .bib file next to the page, cite with `@key`, and give the section its own `==` heading (`title: none` suppresses the built-in one, which renders one level too large). On zh pages, wrap it in `#{ set text(lang: "en"); bibliography(…) }` so English entries keep English IEEE connectors instead of zh-localized ones.
 - `#figure(image("imgs/<file>.svg"), caption: […])` — captioned figure. `#figure(table(…), caption: […])` gets a numbered "Table N" caption above the table; image/diagram captions stay below.
@@ -172,18 +161,22 @@ Other building blocks:
 - `#table-pair(left, right)` — two tables side by side (stacked on narrow screens). Each side is usually its own unnumbered table figure; for a shared group title, wrap the pair itself in `#figure(table-pair(…), caption: […], kind: table, numbering: none)`.
 - `#figure(html.frame(<cetz/finite call>), caption: […])` — cetz/finite diagrams; the HTML export drops them unless wrapped in `html.frame`. Shared diagram sources live in a series-local `_diagrams/` directory (see `docs/arch-notes/`). Also note that `#grid` and `#align` contents are dropped by the HTML export and must be unwrapped.
 - `#content-card(href, thumbnail, title, description, label: …)` — landing-page card; the thumbnail is referenced by bare filename and loaded from `assets/content-thumbnails/`.
-- `#series-navbar(locale, nav)` — previous/home/next navigation, conventionally placed right after the title and again at the bottom of chapter pages.
-- `#series-begin(locale, route)` — "start reading" link, used at the bottom of series landing pages.
+- `#entry-cards(entries)` — renders a registry in display order. The blog and docs sections use `#show: section-page.with(locale, "blog")` or `"docs"` for the localized heading and browser title.
+- `#home-link(href, title, description, eyebrow: …)` — home-page link card; with `eyebrow:` it doubles as a language-gateway entry. `#home-links(locale)` renders the three standard home cards from `locale-copy` (card labels stay in sync with the header navigation).
+- `#docs-landing(locale, series-registry, note-registry)` — the whole docs landing body (series + notes card grids); empty sections are omitted, and when both registries are empty a muted `docs_empty` fallback line renders instead.
+- `#show: series-index.with(series)` — renders the series title, TOC, and a link to the first chapter when available.
+- `#series-cards(series)` — renders the chapter grid with localized numbering and the series thumbnail.
+- `#show: chapter.with(path("."))` — renders the chapter title, TOC, and previous/home/next navigation above and below the body.
 - `#quote(block: true, attribution: […])[…]` — block quote; a template show rule keeps the attribution inside the quote as a small footer line instead of a detached paragraph.
 - Standard Typst markup works as usual: `= headings`, `- lists`, `` `code` ``, fenced code blocks, `#link(url)[…]`, `#image("imgs/…")`.
 
 ### Adding a new callout kind
 
-The five kinds share one implementation (`callout-kind` in `config.typ`), so a new kind (say `important`) takes three small edits:
+The five kinds share one implementation (`callout-kind` in `config.typ`), so a new kind (say `important`) takes two small edits:
 
 1. `config.typ` — add a one-line wrapper next to the existing ones:
    ```typst
-   #let important(body, title: auto, locale: "en") = callout-kind("important", body, title: title, locale: locale)
+   #let important(body, title: auto, locale: none) = callout-kind("important", body, title: title, locale: locale)
    ```
 2. `config.typ` — add the default title to both `locale-copy` tables (the field name must be `callout_` + the kind name): `callout_important: "重要",` in the zh table and `callout_important: "Important",` in the en table.
 3. `assets/site.css` — add one accent line next to the other kinds (light and dark values in a single `light-dark()`; the tinted background is derived from the accent via `color-mix`, so nothing else is needed):
@@ -191,7 +184,7 @@ The five kinds share one implementation (`callout-kind` in `config.typ`), so a n
    .callout--important { --callout-accent: light-dark(#3a7ca5, #81a1c1); }
    ```
 
-Then bind it to the locale in each locale root (`content/<locale>/index.typ`, next to the other `shared-*` aliases) so the whole locale tree can use it.
+The default title follows the page language automatically (via `context text.lang`), so no per-locale binding step is needed.
 
 ## Build and Test Commands
 

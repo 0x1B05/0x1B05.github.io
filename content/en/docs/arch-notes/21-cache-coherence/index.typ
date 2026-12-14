@@ -1,27 +1,7 @@
-#import "../../index.typ": (
-  definition, doc-toc, example, note, series-context, series-navbar,
-  template, tip, warning,
-)
-#import "../series.typ": arch-notes-series
 #import "../_defs.typ": *
-#import "@preview/tablem:0.3.0": three-line-table
 #import "../_diagrams/cache.typ": cache-coherence-example
 #import "../_diagrams/coherence.typ": simple-vi-coherence
-#show: template.with(
-  locale: "en",
-  route: "docs/arch-notes/21-cache-coherence/",
-  title: "Cache Coherence",
-)
-
-#let series = arch-notes-series
-#let nav = series-context(series, "docs/arch-notes/21-cache-coherence/")
-
-= Cache Coherence
-
-#series-navbar("en", nav)
-
-#doc-toc("en")
-
+#show: chapter.with(path("."))
 
 == Shared Memory Model
 
@@ -79,4 +59,3 @@ An example mechanism:
 
 Latency is long but scalable and needs addition directory storage.
 
-#series-navbar("en", nav)

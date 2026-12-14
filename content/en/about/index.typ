@@ -1,5 +1,5 @@
-#import "../index.typ": margin-note, sidenote, template
-#show: template.with(locale: "en", route: "cv/", title: "CV")
+#import "../_site.typ": margin-note, sidenote, page
+#show: page.with(route: "about/", title: "About Me")
 
 = 0x1B05
 

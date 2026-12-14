@@ -1,7 +1,5 @@
-// Shared helpers for the arch-notes series: the pieces of the source notes'
-// @local/notes package that the chapters actually use, kept with their
-// original colors. Excluded from page compilation (leading underscore).
+#import "../../_site.typ": *
+#import "./series.typ": series
+#import "@preview/tablem:0.3.0": three-line-table
 
-#let redt(content) = text(fill: rgb("#DC143C"), content)
-#let bluet(content) = text(fill: rgb("#1E90FF"), content)
-#let greent(content) = text(fill: rgb("#32CD32"), content)
+#let chapter = series-chapter.with(series)

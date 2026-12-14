@@ -1,15 +1,14 @@
-#import "../../index.typ": doc-toc, example, template
+#import "../../_site.typ": doc-toc, example, entry-page
+#import "./_meta.typ": entry
 #import "@preview/tablem:0.3.0": three-line-table
 #import "./_diagrams/ai-inference.typ": (
   flash-decoding-parallel-reduction, flashattention-forward,
   flashattention-matrix-tiles, kv-cache-decode, mha-gqa-mqa-head-sharing,
   mla-decode-dataflow, pagedattention-block-table,
 )
-#show: template.with(locale: "en", route: "docs/ai-inference/", title: "AI Inference")
+#show: entry-page.with(entry)
 
-= AI Inference
-
-#doc-toc("en")
+#doc-toc()
 
 == FlashAttention
 

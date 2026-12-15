@@ -6,7 +6,7 @@ Production URL: `https://0x1B05.github.io/`
 
 ## Requirements
 
-- `typst >= 0.15.0`
+- `typst >= 0.15.0` (use the version pinned in [deploy.yml](.github/workflows/deploy.yml) to match CI)
 - `make`
 - `node`
 - `npm`

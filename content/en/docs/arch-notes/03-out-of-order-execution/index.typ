@@ -335,8 +335,6 @@ R3 is now renamed to x. Its new value will produced by the reservation station t
 
 #figure(html.frame(ooo-cycle-snapshot(8)))
 
-#v(8pt)
-
 #figure(
   html.frame(ooo-cycle8-broadcast()),
   caption: [Cycle 8 broadcasts. Each result bus carries a tag and value to every RAT and reservation-station comparator; only matching invalid entries capture the value.],

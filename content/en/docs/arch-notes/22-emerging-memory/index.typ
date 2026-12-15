@@ -66,8 +66,8 @@ removing unnecessary refreshes, not from weakening the correctness guarantee.
     fill: rgb("#F6F8FB"),
   )[
     `profile rows -> classify retention bins -> schedule per-bin refresh -> preserve data`
-    #v(4pt)
-    `weak rows: short interval     typical rows: medium interval     strong rows: long interval`
+
+    `weak rows: short interval | typical rows: medium interval | strong rows: long interval`
   ],
   caption: [RAIDR replaces one worst-case refresh interval with a small set of safe, row-class-specific intervals.],
 )
@@ -95,7 +95,7 @@ is:
   )[
     aggressor `ACT/PRE` -> coupling on adjacent wordlines ->
     victim charge loss -> threshold crossing / bit flip
-    #v(5pt)
+
     The victim row is not addressed by the program that triggers the disturbance.
   ],
   caption: [RowHammer is a circuit-level coupling effect that becomes a system-level integrity and security failure.],
@@ -602,7 +602,7 @@ the participating planes.
     *Host LBA* -> *HIL queues* -> *FTL LPA -> PPA* -> *NAND channel / die / plane*
 
     read or write; priority and buffering; mapping + GC + wear; page read/program, block erase
-    #v(7pt)
+
     A write is translated, placed out of place, and later reclaimed by block-level erase.
   ],
   caption: [Simplified SSD request path. The host sees logical block addresses; the FTL and flash controller expose physical parallelism and reliability mechanisms.],

@@ -8,7 +8,7 @@ The site is written in **Typst** and compiled to static HTML with `typst compile
 
 ### Requirements
 
-- `typst >= 0.15.0` (CI pins `0.15.0`)
+- `typst >= 0.15.0` (CI version pinned in `.github/workflows/deploy.yml`)
 - `make`
 - `node` + `npm` (only for Pagefind search indexing; the single npm dependency is `pagefind` in `package.json`)
 - `python3` (only for the local preview server)
@@ -232,7 +232,7 @@ make clean
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on every push to `main` (and manually): checkout → Node 24 → `npm ci` → Typst `0.15.0` via `typst-community/setup-typst` → `make pages` → upload `_site/` as a Pages artifact → deploy to GitHub Pages. There is no separate deploy command to run locally; `make pages` reproduces exactly what CI builds.
+`.github/workflows/deploy.yml` runs on every push to `main` (and manually): checkout → Node 24 → `npm ci` → Typst via `typst-community/setup-typst` → `make pages` → upload `_site/` as a Pages artifact → deploy to GitHub Pages. There is no separate deploy command to run locally; `make pages` reproduces exactly what CI builds.
 
 ## Security Considerations
 

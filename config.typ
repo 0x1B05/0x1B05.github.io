@@ -153,12 +153,12 @@
 
 #let language-switcher-option(locale, target-locale, route, label, badge) = {
   let body = [
-    #html.elem("span", attrs: (class: "language-switcher__option-icon", "aria-hidden": "true"))[#badge]
+    #html.span(class: "language-switcher__option-icon", aria-hidden: true)[#badge]
     #html.span(class: "language-switcher__option-label")[#label]
   ]
 
   if locale == target-locale {
-    html.elem("span", attrs: (class: "language-switcher__option is-active", role: "menuitem", "aria-current": "page"))[#body]
+    html.span(class: "language-switcher__option is-active", role: "menuitem", aria-current: "page")[#body]
   } else {
     html.a(href: locale-url(target-locale, route: route), class: "language-switcher__option", role: "menuitem")[#body]
   }
@@ -180,7 +180,7 @@
         "data-dropdown-button": "",
       ),
     )[
-      #html.elem("span", attrs: (class: "language-switcher__button-icon", "aria-hidden": "true"))[#theme-icon("globe")]
+      #html.span(class: "language-switcher__button-icon", aria-hidden: true)[#theme-icon("globe")]
     ]
     #html.elem("div", attrs: (id: "language-switcher-menu", class: "language-switcher__menu", role: "menu", "data-dropdown-menu": ""))[
       #language-switcher-option(locale, "en", route, "English", "EN")
@@ -196,9 +196,11 @@
     type: "button",
     class: "theme-switcher__option theme-switcher__option--" + kind,
     role: "menuitem",
-  )[
-    #html.elem("span", attrs: (class: "theme-switcher__option-icon", "aria-hidden": "true"))[#theme-icon(icon)]#html.span(class: "theme-switcher__option-label")[#label]
-  ]
+    {
+      html.span(class: "theme-switcher__option-icon", aria-hidden: true, theme-icon(icon))
+      html.span(class: "theme-switcher__option-label", label)
+    },
+  )
 }
 
 #let theme-switcher(locale) = {
@@ -217,7 +219,13 @@
         "data-dropdown-button": "",
       ),
     )[
-      #html.elem("span", attrs: (class: "theme-switcher__button-icon theme-switcher__button-icon--sun", "aria-hidden": "true"))[#theme-icon("sun")]#html.elem("span", attrs: (class: "theme-switcher__button-icon theme-switcher__button-icon--moon", "aria-hidden": "true"))[#theme-icon("moon")]
+      #for icon in ("sun", "moon") {
+        html.span(
+          class: "theme-switcher__button-icon theme-switcher__button-icon--" + icon,
+          aria-hidden: true,
+          theme-icon(icon),
+        )
+      }
     ]
     #html.elem("div", attrs: (id: "theme-switcher-menu", class: "theme-switcher__menu", role: "menu", "data-dropdown-menu": ""))[
       #theme-switcher-option("light", copy.theme_light)
@@ -259,13 +267,14 @@
         "data-dropdown-button": "",
       ),
     )[
-      #html.elem("span", attrs: (class: "site-search__toggle-icon", "aria-hidden": "true"))[#theme-icon("search")]
+      #html.span(class: "site-search__toggle-icon", aria-hidden: true)[#theme-icon("search")]
     ]
     #html.elem("div", attrs: (id: "site-search-panel", class: "site-search__panel", "data-dropdown-menu": ""))[
-      #html.elem("form", attrs: (class: "site-search__form", role: "search", action: action, method: "get"))[
-        #html.elem("label", attrs: ("for": "site-search-input", class: "site-search__label"))[
-          #html.elem("span", attrs: (class: "site-search__icon", "aria-hidden": "true"))[#theme-icon("search", class: "site-search__icon-svg")]#html.span(class: "site-search__label-text")[#copy.search_label]
-        ]
+      #html.form(class: "site-search__form", role: "search", action: action, method: "GET")[
+        #html.label(..("for": "site-search-input"), class: "site-search__label", {
+          html.span(class: "site-search__icon", aria-hidden: true, theme-icon("search", class: "site-search__icon-svg"))
+          html.span(class: "site-search__label-text", copy.search_label)
+        })
         #html.elem(
           "input",
           attrs: (
@@ -279,12 +288,12 @@
         )
         #html.button(type: "submit", class: "site-search__button")[#copy.search_button]
       ]
-      #html.elem("div", attrs: (class: "site-search__dropdown", hidden: "hidden"))[
-        #html.elem("div", attrs: (class: "site-search__status"))[]
-        #html.elem("div", attrs: (class: "site-search__results"))[]
+      #html.div(class: "site-search__dropdown", hidden: true)[
+        #html.div(class: "site-search__status")[]
+        #html.div(class: "site-search__results")[]
       ]
     ]
-    #html.elem("template", attrs: (id: "site-search-result-template"))[
+    #html.template(id: "site-search-result-template")[
       #html.a(href: "#", class: "site-search-result", {
         html.span(class: "site-search-result__header", {
           html.span(class: "site-search-result__title")[]
@@ -302,7 +311,7 @@
 #let make-header(links, locale: none, route: "") = html.header(
   if links != none {
     html.nav[
-      #html.elem("div", attrs: (class: "site-nav__primary"))[
+      #html.div(class: "site-nav__primary")[
         #for entry in links {
           let href = entry.at(0)
           let title = entry.at(1)
@@ -404,7 +413,7 @@
 
 // --- Callouts ---
 
-#let callout(kind, title, body) = html.elem("aside", attrs: (class: "callout callout--" + kind))[
+#let callout(kind, title, body) = html.aside(class: "callout callout--" + kind)[
   #if title != none [
     #html.div(class: "callout__title")[#title]
   ]
@@ -444,9 +453,10 @@
 #let template-sidenotes(content) = {
   show footnote: it => if target() == "html" {
     let number = counter(footnote).display(it.numbering)
-    html.elem("span", attrs: (class: "sidenote"))[
-      #html.elem("sup", attrs: (class: "sidenote__marker", tabindex: "0"))[#number]#html.elem("span", attrs: (class: "sidenote__body"))[#it.body]
-    ]
+    html.span(class: "sidenote", {
+      html.sup(class: "sidenote__marker", tabindex: 0, number)
+      html.span(class: "sidenote__body", it.body)
+    })
   }
   content
 }
@@ -474,28 +484,6 @@
   content
 }
 
-// Figure captions render like a paper (styled via .figure__caption in
-// site.css): above tables, below images and diagrams. Figures with
-// numbering: none show the caption body alone, without supplement/number.
-#let template-figures(content) = {
-  show figure.caption: it => (
-    it.supplement + sym.space.nobreak + it.counter.display() + it.separator + it.body
-  )
-  show figure: it => if target() == "html" {
-    let caption = if it.caption != none {
-      html.elem("figcaption", attrs: (class: "figure__caption"))[
-        #if it.numbering == none { it.caption.body } else { it.caption }
-      ]
-    }
-    if it.kind == table {
-      html.figure[#caption #it.body]
-    } else {
-      html.figure[#it.body #caption]
-    }
-  }
-  content
-}
-
 // Two side-by-side tables (styled via .table-pair in site.css), each usually
 // wrapped in its own unnumbered figure; stacks vertically on narrow screens.
 #let table-pair(left, right) = html.div(class: "table-pair")[#left #right]
@@ -504,10 +492,10 @@
 // .quote__attribution in site.css) instead of a detached following paragraph.
 #let template-quotes(content) = {
   show quote.where(block: true): it => if target() == "html" {
-    html.elem("blockquote")[
+    html.blockquote[
       #it.body
       #if it.attribution != none {
-        html.elem("footer", attrs: (class: "quote__attribution"))[— #it.attribution]
+        html.footer(class: "quote__attribution")[— #it.attribution]
       }
     ]
   }
@@ -577,12 +565,20 @@
 ) = {
   show: template-refs
   show: template-sidenotes
-  show: template-figures
   show: template-quotes
+  show figure.where(kind: table): set figure.caption(position: top)
   // Keep wide tables and equations inside the text column. Diagrams in
   // html.frame use the paged target and handle their own layout.
   show table: it => context {
     if target() == "paged" { it } else { html.div(class: "table-wrap")[#it] }
+  }
+  // HTML export omits cell alignment. Keep the site's default for left-aligned cells.
+  show table.cell: it => context {
+    if target() == "html" and it.align != auto and it.align.x in (center, right) {
+      html.div(style: "text-align: " + repr(it.align.x), it)
+    } else {
+      it
+    }
   }
   show math.equation.where(block: true): it => context {
     if target() == "paged" { it } else { html.div(class: "math-block", it) }

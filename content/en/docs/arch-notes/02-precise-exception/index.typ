@@ -102,8 +102,8 @@ A hardware structure that keeps information about all instructions that are deco
 
 ==== ROB Data Path
 
-#figure(
-  html.frame(rob-data-path()),
+#diagram(
+  rob-data-path(),
   caption: [ROB data path. Functional units may finish in any order; only the ready entry at the ROB head can commit architectural state.],
 ) <fig-rob-data-path>
 
@@ -178,8 +178,8 @@ What if a later instruction needs a value in the reorder buffer?
 
 A register value can be in the register file, reorder buffer, (or bypass/forwarding paths)
 
-#figure(
-  html.frame(rob-bypass-paths()),
+#diagram(
+  rob-bypass-paths(),
   caption: [Accessing a value through the register file, the ROB's content-addressable lookup, or bypass paths from completed functional units.],
 ) <fig-rob-bypass-paths>
 

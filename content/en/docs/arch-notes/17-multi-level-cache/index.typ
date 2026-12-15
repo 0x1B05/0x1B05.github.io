@@ -24,8 +24,8 @@ In a *parallel* lookup, tag and data arrays read all candidate ways together. A 
 
 In a *serial* lookup, hardware first reads and compares tags, then accesses only the matching data way. This saves data-array energy and can reduce ports, but adds another step to hit latency. A pipelined or predicted-way design can occupy intermediate points between these extremes.
 
-#figure(
-  html.frame(cache-parallel-serial-access()),
+#diagram(
+  cache-parallel-serial-access(),
   caption: [Parallel and serial tag/data-array access within one cache level.],
 )
 

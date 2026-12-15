@@ -7,8 +7,8 @@
 
 Shared-memory threads communicate by writing and reading common addresses. Private caches replicate blocks, so a processor can otherwise continue reading a stale local copy after another processor has written a new value.
 
-#figure(
-  html.frame(cache-coherence-example()),
+#diagram(
+  cache-coherence-example(),
   caption: [Replicated private-cache copies create the coherence problem. An invalidate protocol grants the writer ownership, invalidates other copies, and forces a later reader to obtain the updated value.],
 )
 
@@ -27,8 +27,8 @@ Idea: *All caches “snoop” (observe) each other’s write/read operations. If
 - Actions of the local processor on the cache block(input): `PrRd`, `PrWr`
 - Actions that are broadcast on the bus for the block(output): `BusRd`, `BusWr`
 
-#figure(
-  html.frame(simple-vi-coherence()),
+#diagram(
+  simple-vi-coherence(),
   caption: [State transitions for the minimal Valid/Invalid snooping protocol. Blue transitions are initiated by the local processor; the red transition is caused by observing another cache's `BusWr`.],
 )
 

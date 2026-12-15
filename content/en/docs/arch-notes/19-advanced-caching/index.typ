@@ -35,8 +35,8 @@ Misses with varying cost/MLP breaks this assumption!
 
 === Fewest Misses != Best Performance
 
-#figure(
-  html.frame(cache-mlp-replacement()),
+#diagram(
+  cache-mlp-replacement(),
   caption: [The policy with fewer misses can be slower: performance follows exposed miss latency, not miss count alone.],
 )
 

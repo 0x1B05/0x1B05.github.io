@@ -184,8 +184,8 @@ A TLB is a small hardware cache of page-table entries. It avoids page-table memo
   | Valid/permission bits | Presence and access control | Status bits |
 ]
 
-#figure(
-  html.frame(tlb-lookup-example()),
+#diagram(
+  tlb-lookup-example(),
   caption: [A two-entry fully associative TLB lookup example. ],
 )
 
@@ -240,8 +240,8 @@ PTE is the “tag store entry” for a virtual page in memory
 + The MMU forms the physical address and sends it to the L1 cache.
 + The memory hierarchy returns the requested data word to the processor.
 
-#figure(
-  html.frame(page-hit-flow()),
+#diagram(
+  page-hit-flow(),
   caption: [Page-hit path. The page-table lookup returns a present PTE, so the MMU forms a physical address and the memory hierarchy returns the requested data.],
 )
 
@@ -318,8 +318,8 @@ Page replacement is similar to cache replacement. Page table is the “tag store
 + The handler reads the requested page into memory and updates its PTE.
 + The handler returns to the original process and restarts the faulting instruction.
 
-#figure(
-  html.frame(page-fault-flow()),
+#diagram(
+  page-fault-flow(),
   caption: [Page-fault path. A non-present PTE traps to the OS; the handler optionally writes back a dirty victim, reads the demanded page, updates the PTE, and retries the faulting instruction.],
 )
 
@@ -341,8 +341,8 @@ If a page is on disk rather than in physical memory:
   - Interrupts processor
   - OS resumes suspended process
 
-#figure(
-  html.frame(page-fault-dma-flow()),
+#diagram(
+  page-fault-dma-flow(),
   caption: [Servicing a page fault with DMA. The processor programs the transfer, the DMA engine moves the page from storage directly into its destination frame, and an interrupt reports completion.],
 )
 
@@ -438,8 +438,8 @@ Virtualized environments(e.g. Virtual machines) need to have an additional level
 
 The guest OS manages guest page tables; the hypervisor/host manages the mapping to host physical memory. Nested or extended page tables and TLBs cache the combined translation.
 
-#figure(
-  html.frame(virtualized-address-translation()),
+#diagram(
+  virtualized-address-translation(),
   caption: [Two-stage address translation in a virtual machine. The guest OS maps a guest virtual address to a guest physical address; the hypervisor maps that intermediate address to a host physical frame. A TLB can cache the combined GVA-to-HPA result.],
 )
 
@@ -453,8 +453,8 @@ The hypervisor constructs a shadow page table that directly maps guest virtual a
 
 Hardware first walks the guest page table to translate guest virtual to guest physical, then uses a nested/extended page table to translate each guest-physical address to host physical. The guest OS can manage its own tables with fewer traps, but a miss can require many dependent memory references.
 
-#figure(
-  html.frame(shadow-vs-nested-paging()),
+#diagram(
+  shadow-vs-nested-paging(),
   caption: [Shadow paging pre-composes GVA-to-HPA mappings into one hardware-visible page table but requires the hypervisor to synchronize it. Nested paging keeps guest and host mappings independent, but a TLB miss performs a two-dimensional walk because every guest-PTE address is itself a GPA.],
 )
 
@@ -493,8 +493,8 @@ Solutions include limiting cache size, searching all possible indices on a write
   | VIPT | Virtual index in parallel with TLB; physical tag comparison | Hides much of TLB latency | Index must stay within page offset or aliases need handling |
 ]
 
-#figure(
-  html.frame(vipt-cache-lookup()),
+#diagram(
+  vipt-cache-lookup(),
   caption: [A VIPT L1 starts TLB lookup and cache-set access in parallel.],
 )
 
@@ -516,8 +516,8 @@ MMU typically has three key components:
 
 === Intel Skylake: MMU
 
-#figure(
-  html.frame(skylake-mmu-overview()),
+#diagram(
+  skylake-mmu-overview(),
   caption: [Skylake's per-core MMU hierarchy. Separate L1 instruction and data TLBs share the logical unified L2 TLB tier; an L2 miss invokes the hardware page-table walker, whose page-walk caches retain intermediate page-table entries.],
 )
 
@@ -580,8 +580,8 @@ Cons:
 + Hardware area and power overheads
 + Limited flexibility compared to software page table walk
 
-#figure(
-  html.frame(software-vs-hardware-ptw()),
+#diagram(
+  software-vs-hardware-ptw(),
   caption: [Software- versus hardware-managed page-table walks. A software TLB miss traps into a handler and can delay the next access; a hardware walker performs the walk without a context switch, allowing an independent access to overlap the miss latency.],
 )
 

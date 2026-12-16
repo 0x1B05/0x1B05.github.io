@@ -17,8 +17,8 @@ How do we design the caches in a multi-core system?
 
 == Private versus Shared Caches
 
-#figure(
-  html.frame(private-shared-cache-topology()),
+#diagram(
+  private-shared-cache-topology(),
   caption: [A sliced shared-LLC topology. Each core has private inner caches; memory-block number $q$ selects home slice $q mod 4$. Bidirectional links carry requests and responses, and an LLC miss continues through the memory controller to DRAM.],
 )
 

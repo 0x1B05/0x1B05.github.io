@@ -77,8 +77,8 @@ $ "capacity" = 2^N times M " bits" $
 
 For example, a $2^2 times 3$ array has 4 rows and stores one 3-bit word per row. A $1024 times 32$ array has ten address bits, 1024 words, and 32 bits per word.
 
-#figure(
-  html.frame(memory-array-organization()),
+#diagram(
+  memory-array-organization(),
   caption: [Organization of a two-dimensional memory array. The decoder activates one wordline; the selected cells drive the column bitlines and readout circuitry.],
 )
 
@@ -118,8 +118,8 @@ The address-to-bank mapping is therefore a first-class design decision:
 - XOR/hash-based mappings can spread regular access patterns but make mapping less transparent.
 - Requests to the same bank serialize and can cause a *bank conflict* even if other banks are idle.
 
-#figure(
-  html.frame(dram-system-hierarchy()),
+#diagram(
+  dram-system-hierarchy(),
   caption: [Generalized memory structure. Each panel expands the highlighted object: a channel connects DIMMs, a DIMM contains ranks, a rank combines chips, a chip contains banks, and each bank is built from subarrays.],
 )
 
@@ -166,8 +166,8 @@ At most one row is open in a bank in the basic abstraction. Different banks can 
 
 == DRAM Bank Operation
 
-#figure(
-  html.frame(dram-bank-operation()),
+#diagram(
+  dram-bank-operation(),
   caption: [The three-command DRAM access sequence. ACTIVATE opens a row in the sense amplifiers, READ/WRITE selects columns, and PRECHARGE closes the row and restores the bitlines.],
 )
 
@@ -201,8 +201,8 @@ For the access stream `(row 0, col 0)`, `(row 0, col 1)`, `(row 0, col 85)`, `(r
 
 == Example: Transferring a 64-Byte Cache Block
 
-#figure(
-  html.frame(rank-cache-block-transfer()),
+#diagram(
+  rank-cache-block-transfer(),
   caption: [A 64-byte block maps through one channel and DIMM to a selected rank. In every 8-bit-I/O chip, the same bank, row, and column are selected; the chips contribute separate 8-bit lanes to each 8-byte transfer, and eight consecutive column reads deliver the complete block.],
 )
 
@@ -247,8 +247,8 @@ An SRAM macro normally receives the complete address at once. For an array with 
 
 Commodity DRAM reduces package pin count by *multiplexing* row and column addresses onto the same external address pins. The controller first supplies the bank and row with an `ACTIVATE` command; the row-address state is captured on the row-address-strobe phase traditionally called *RAS*. Later, a `READ` or `WRITE` supplies the bank and column; the column state is captured on the phase traditionally called *CAS*.
 
-#figure(
-  html.frame(sram-dram-addressing()),
+#diagram(
+  sram-dram-addressing(),
   caption: [SRAM presents row and column address fields together. DRAM reuses its address pins: the RAS/ACTIVATE phase selects and opens a row, then the CAS/READ-WRITE phase selects columns from the sensed row.],
 )
 

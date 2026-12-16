@@ -163,8 +163,8 @@ where the low $o$ bits are the block/byte offset, the next $s$ bits select a set
   | Fully associative | Highest: any entry | $S=1$, $N=B$ | Compare against every tag; no conflict misses, but expensive for large caches |
 ]
 
-#figure(
-  html.frame(cache-placement-organizations()),
+#diagram(
+  cache-placement-organizations(),
   caption: [Address decomposition and placement choices for the same byte address $a=10110_2$, with 4-byte blocks and four total cache entries. Its block number is $q=floor(a/4)=5$. A direct-mapped cache permits only line 1; a 2-way cache permits either way of set 1; a fully associative cache permits any entry. As associativity grows, index bits become tag bits while the offset stays unchanged. Highlighted entries are alternative legal destinations, not duplicate copies.],
 )
 
@@ -178,8 +178,8 @@ Addresses separated by $S dot b = 64$ bytes have the same index and different ta
 
 == A Basic Hardware Cache Design
 
-#figure(
-  html.frame(cache-hit-data-path()),
+#diagram(
+  cache-hit-data-path(),
   caption: [N-way cache hit path. The set index reads one entry from every way, the address tag is compared with every valid stored tag, the matching way selects a data block, and the block offset selects the requested bytes.],
 )
 

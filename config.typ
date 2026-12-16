@@ -445,6 +445,8 @@
 
 // --- Notes and figures ---
 
+#let diagram(body, ..args) = figure(html.frame(body), ..args)
+
 // Sidenotes: numbered notes render as superscript markers whose body pops up
 // on hover/focus (styled via .sidenote in site.css); nothing is placed in the
 // page margin. Write them as #sidenote[..] (#footnote[..] also works).

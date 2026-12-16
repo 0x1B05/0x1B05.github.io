@@ -188,8 +188,8 @@ Consier two input matrices $A$ and $B$ in *row-major layout*
 - $B$ size is $P times N$
 - $C$ size is $M times N$
 
-#figure(
-  html.frame(naive-matrix-multiplication()),
+#diagram(
+  naive-matrix-multiplication(),
   caption: [Naïve traversal. For fixed $i$ and $j$, $k$ scans a contiguous row of $A$ but a column of row-major $B$ with stride $N$, while accumulating $C_(i,j)$.],
 )
 
@@ -212,8 +212,8 @@ Consecutive accesses to $B$ are far from each other, in different cache lines. *
 
 We can achieve better cache locality by computing on *smaller tiles or blocks that fit in the cache* (Or in the *scratchpad memory and register file* if we compute on a GPU). Calculate the partial sum and then move.
 
-#figure(
-  html.frame(tiled-matrix-multiplication()),
+#diagram(
+  tiled-matrix-multiplication(),
   caption: [Tiled traversal. Keep $C_(I,J)$ resident while stepping through $K$; each loaded $A_(I,K)$ and $B_(K,J)$ tile is reused for many multiply--accumulate operations before the next tiles are fetched.],
 )
 

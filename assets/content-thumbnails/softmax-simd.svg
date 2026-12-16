@@ -1,0 +1,14 @@
+<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interleaved softmax operations">
+  <g fill="none" stroke="#5e81ac" stroke-width="2" stroke-linejoin="round">
+    <path d="M12 13v68h74"/>
+    <path d="M30 13v68m18-68v68m18-68v68" stroke-dasharray="2 4" opacity=".45"/>
+    <g id="head">
+      <rect x="17" y="19" width="11" height="11" rx="2" fill="#88c0d0" fill-opacity=".4"/>
+      <rect x="32" y="19" width="22" height="11" rx="2" fill="#5e81ac"/>
+      <rect x="58" y="19" width="11" height="11" rx="2" fill="#88c0d0" fill-opacity=".4"/>
+    </g>
+    <use href="#head" x="6" y="16"/>
+    <use href="#head" x="12" y="32"/>
+    <use href="#head" x="18" y="48"/>
+  </g>
+</svg>

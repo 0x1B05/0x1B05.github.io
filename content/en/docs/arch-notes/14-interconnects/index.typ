@@ -76,8 +76,8 @@ path's resources can be used.
 
 === A Small Direct Network
 
-#figure(
-  html.frame(direct-network()),
+#diagram(
+  direct-network(),
   caption: [A processing element (PE) reaches a direct network through its network interface (NI); each R is both a router and a possible endpoint location.],
 )
 
@@ -1059,8 +1059,8 @@ For the idealized organization, a destination is reachable in about two hops
 has $k$ channels. The topology is asymmetric: not every node has the same
 number or direction of express links.
 
-#figure(
-  html.frame(mecs-topology()),
+#diagram(
+  mecs-topology(),
   caption: [Conceptual MECS organization. Express row/column channels provide one-to-many reach, while arbitration controls which packet drops at each node.],
 )
 

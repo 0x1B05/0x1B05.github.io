@@ -111,8 +111,8 @@ OoO variants are used in most high-performance processors, including Intel Penti
 
 == Two Humps in a Modern Pipeline
 
-#figure(
-  html.frame(ooo-two-humps()),
+#diagram(
+  ooo-two-humps(),
   caption: [An OoO pipeline: instructions schedule and execute out of order, while the reorder buffer retires them in order.],
 ) <fig-ooo-two-humps>
 
@@ -183,8 +183,8 @@ Assume `ADD` takes four execute cycles, `MUL` takes six execute cycles, and the 
 
 Without forwarding, a dependent instruction cannot consume a result until the producer writes it back. Therefore I1 waits for I0's `W`, and the in-order dispatcher also holds younger instructions behind I1. I4 later waits for both I2 and I3, and I5 waits for I1 and I4.
 
-#figure(
-  html.frame(ooo-timeline-no-forwarding()),
+#diagram(
+  ooo-timeline-no-forwarding(),
   caption: [In-order dispatch without forwarding. Gray bands are real cycle intervals; matching colored arrows show when each consumer can start after its producer writes back.],
 )
 
@@ -194,8 +194,8 @@ The resulting in-order-dispatch pipelined machine takes *31 cycles without forwa
 
 With full forwarding, a result can be consumed as soon as it is produced by the execute pipeline rather than waiting for the register-file writeback. The dispatch order is still I0, I1, I2, I3, I4, I5, so a not-yet-ready instruction can still block younger instructions.
 
-#figure(
-  html.frame(ooo-timeline-forwarding()),
+#diagram(
+  ooo-timeline-forwarding(),
   caption: [In-order dispatch with full forwarding. Dependences wake earlier, but a blocked instruction still delays younger dispatches.],
 )
 
@@ -205,8 +205,8 @@ Forwarding shortens the stalls, but it does not remove the in-order-dispatch bot
 
 Tomasulo scheduling places waiting instructions in reservation stations. While I1 waits for I0's result, the independent I2 and I3 can execute. After their results are forwarded, I4 can execute; after I1 and I4 produce their values, I5 can execute.
 
-#figure(
-  html.frame(ooo-timeline-out-of-order()),
+#diagram(
+  ooo-timeline-out-of-order(),
   caption: [Out-of-order dispatch with full forwarding. I2 and I3 execute while I1 waits, exposing the independent work that reduces the total to 20 cycles.],
 )
 
@@ -301,7 +301,7 @@ ADD and MUL Execution Units have separate Tag & Value buses(output).
 
 ==== Cycle 2
 
-#figure(html.frame(ooo-cycle-snapshot(2)))
+#diagram(ooo-cycle-snapshot(2))
 
 MUL gets decoded and allocated into RS x
 + Step 1: Check if reservation station available. Yes: x
@@ -313,27 +313,27 @@ R3 is now renamed to x. Its new value will produced by the reservation station t
 
 ==== Cycle 3
 
-#figure(html.frame(ooo-cycle-snapshot(3)))
+#diagram(ooo-cycle-snapshot(3))
 
 ==== Cycle 4
 
-#figure(html.frame(ooo-cycle-snapshot(4)))
+#diagram(ooo-cycle-snapshot(4))
 
 ==== Cycle 5
 
-#figure(html.frame(ooo-cycle-snapshot(5)))
+#diagram(ooo-cycle-snapshot(5))
 
 ==== Cycle 6
 
-#figure(html.frame(ooo-cycle-snapshot(6)))
+#diagram(ooo-cycle-snapshot(6))
 
 ==== Cycle 7
 
-#figure(html.frame(ooo-cycle-snapshot(7)))
+#diagram(ooo-cycle-snapshot(7))
 
 ==== Cycle 8
 
-#figure(html.frame(ooo-cycle-snapshot(8)))
+#diagram(ooo-cycle-snapshot(8))
 
 #figure(
   html.frame(ooo-cycle8-broadcast()),
@@ -342,51 +342,51 @@ R3 is now renamed to x. Its new value will produced by the reservation station t
 
 ==== Cycle 9
 
-#figure(html.frame(ooo-cycle-snapshot(9)))
+#diagram(ooo-cycle-snapshot(9))
 
 ==== Cycle 10
 
-#figure(html.frame(ooo-cycle-snapshot(10)))
+#diagram(ooo-cycle-snapshot(10))
 
 ==== Cycle 11
 
-#figure(html.frame(ooo-cycle-snapshot(11)))
+#diagram(ooo-cycle-snapshot(11))
 
 ==== Cycle 12
 
-#figure(html.frame(ooo-cycle-snapshot(12)))
+#diagram(ooo-cycle-snapshot(12))
 
 ==== Cycle 13
 
-#figure(html.frame(ooo-cycle-snapshot(13)))
+#diagram(ooo-cycle-snapshot(13))
 
 ==== Cycle 14
 
-#figure(html.frame(ooo-cycle-snapshot(14)))
+#diagram(ooo-cycle-snapshot(14))
 
 ==== Cycle 15
 
-#figure(html.frame(ooo-cycle-snapshot(15)))
+#diagram(ooo-cycle-snapshot(15))
 
 ==== Cycle 16
 
-#figure(html.frame(ooo-cycle-snapshot(16)))
+#diagram(ooo-cycle-snapshot(16))
 
 ==== Cycle 17
 
-#figure(html.frame(ooo-cycle-snapshot(17)))
+#diagram(ooo-cycle-snapshot(17))
 
 ==== Cycle 18
 
-#figure(html.frame(ooo-cycle-snapshot(18)))
+#diagram(ooo-cycle-snapshot(18))
 
 ==== Cycle 19
 
-#figure(html.frame(ooo-cycle-snapshot(19)))
+#diagram(ooo-cycle-snapshot(19))
 
 ==== Cycle 20
 
-#figure(html.frame(ooo-cycle-snapshot(20)))
+#diagram(ooo-cycle-snapshot(20))
 
 ==== Some Questions
 
@@ -405,8 +405,8 @@ An OoO engine dynamically builds the dataflow graph of a piece of a program. The
 
 The six-instruction example above has dependencies through R3, R5, R7, R10, and R11. Register renaming makes the two definitions of R5 distinct, allowing the independent operations to proceed.
 
-#figure(
-  html.frame(ooo-dataflow-graph()),
+#diagram(
+  ooo-dataflow-graph(),
   caption: [Dynamic dataflow graph for the six-instruction window. Tags x, a, b, c, y, and d name produced values; a and d are distinct versions of R5 after renaming.],
 )
 

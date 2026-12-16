@@ -1,4 +1,4 @@
-#import "../../_site.typ": doc-toc, example, entry-page
+#import "../../_site.typ": diagram, doc-toc, example, entry-page
 #import "./_meta.typ": entry
 #import "@preview/tablem:0.3.0": three-line-table
 #import "./_diagrams/ai-inference.typ": (
@@ -113,7 +113,7 @@ The scaling factors convert both local states to the same global maximum. This i
 
 The outer loop retains one key/value tile in SRAM. The inner loop visits each query tile, updates its running maximum $bold(m)_i$, normalizer $bold(l)_i$, and output $bold(O)_i$, then writes only those states back to HBM. `rowmax` and `rowsum` operate independently on every row; `exp` is elementwise.
 
-#figure(html.frame(flashattention-forward()))
+#diagram(flashattention-forward())
 
 The algorithm never writes the full score matrix $bold(S)$ or probability matrix $bold(P)$ to HBM. It keeps only one tile of each in SRAM, while $(bold(m)_i, bold(l)_i, bold(O)_i)$ carries the exact state required to merge the next tile.
 
@@ -127,8 +127,8 @@ $B_r = min(B_c, d)$
 
 *Concrete matrix tiles.* The highlighted row blocks below are the exact operands in one inner-loop iteration. The matrices in HBM are partitioned by rows; the on-chip operations use only $bold(Q)_i$, $bold(K)_j$, and $bold(V)_j$.
 
-#figure(
-  html.frame(flashattention-matrix-tiles()),
+#diagram(
+  flashattention-matrix-tiles(),
   caption: [Concrete row blocking and the two tile-level matrix products in one FlashAttention inner-loop iteration.],
 ) <fig-flashattention-matrix-tiles>
 
@@ -191,8 +191,8 @@ $ bold(a)_t = "softmax"(bold(s)_t) $
 
 $ bold(y)_t = bold(a)_t bold(V)_("cache")^(t) $
 
-#figure(
-  html.frame(kv-cache-decode()),
+#diagram(
+  kv-cache-decode(),
   caption: [Decode step $t$: compute one new Q/K/V triple, append only K/V, and reuse the complete historical cache for attention.],
 ) <fig-kv-cache-decode>
 
@@ -304,8 +304,8 @@ $
 Thus Flash-Decoding applies the online Softmax invariant at two levels: first within each
 KV split, then once more across the split results.
 
-#figure(
-  html.frame(flash-decoding-parallel-reduction()),
+#diagram(
+  flash-decoding-parallel-reduction(),
   caption: [Flash-Decoding splits one decode query across disjoint KV-cache views, computes local attention states in parallel, and combines them without approximating the attention rule.],
 ) <fig-flash-decoding-parallel-reduction>
 
@@ -432,8 +432,8 @@ For example, with $H_q = 8$ and $H_"kv" = 2$, the group size is $g = 4$:
   ],
 )
 
-#figure(
-  html.frame(mha-gqa-mqa-head-sharing()),
+#diagram(
+  mha-gqa-mqa-head-sharing(),
   caption: [Head sharing at decode time for $H_q = 8$: GQA and MQA reduce persistent K/V heads while preserving all query and output heads.],
 ) <fig-mha-gqa-mqa-head-sharing>
 
@@ -485,8 +485,8 @@ The last block may be only partially filled. When a new token arrives, the runti
 
 The block table also makes sharing explicit. Requests with a common prompt can point to the same read-only prefix blocks. During beam search or parallel sampling, several sequences can initially share all prefix blocks and allocate private blocks only after their tokens diverge. This is copy-on-write at the KV-block level, so sharing does not require copying the whole prefix.
 
-#figure(
-  html.frame(pagedattention-block-table()),
+#diagram(
+  pagedattention-block-table(),
   caption: [PagedAttention preserves logical token order while translating each logical KV block to an arbitrary physical block; an append to a shared partial tail triggers block-level copy-on-write.],
 ) <fig-pagedattention-block-table>
 
@@ -581,8 +581,8 @@ $
 
 Thus a decode kernel can accumulate weighted latent vectors first and apply the per-head value projection afterward. In practice, implementations fuse these matrix operations into the attention kernel; the important point is that the large historical K/V tensors do not need to be stored.
 
-#figure(
-  html.frame(mla-decode-dataflow()),
+#diagram(
+  mla-decode-dataflow(),
   caption: [MLA decode stores a joint content latent and a decoupled RoPE key; each query head independently scores the two streams, normalizes them together, and up-projects its weighted latent.],
 ) <fig-mla-decode-dataflow>
 

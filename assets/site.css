@@ -162,6 +162,27 @@ li + li {
     margin-top: 0.25rem;
 }
 
+/* Keep Typst's reference numbers in the gutter beside each entry. */
+article [role="doc-bibliography"] > ul {
+    padding-inline-start: 0;
+}
+
+article [role="doc-bibliography"] > ul > li {
+    padding-inline-start: 2em;
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+[role="doc-bibliography"] li + li {
+    margin-top: 0.9em;
+}
+
+[role="doc-bibliography"] li > .prefix {
+    float: inline-start;
+    margin-inline-start: -2em;
+}
+
 /* Typst emits width/height attributes on images; the height attribute would
    otherwise lock the height and distort the aspect ratio when CSS scales the
    width (e.g. figure images at width: 80%). */

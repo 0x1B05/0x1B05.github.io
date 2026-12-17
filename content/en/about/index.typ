@@ -1,56 +1,32 @@
-#import "../_site.typ": margin-note, sidenote, page
+#import "../_site.typ": margin-note, page
 #show: page.with(route: "about/", title: "About Me")
 
 = 0x1B05
 
 #margin-note[
-  M.S. student in Electronic Engineering \
-  ShanghaiTech University \
-  One Student One Chip group
+  "For progress there is no cure." \
+  --- _John von Neumann, 1955_
 ]
 
-I am an M.S. student in Electronic Engineering at ShanghaiTech University and a member of the One Student One Chip group.#sidenote[An open training program in which each student designs a RISC-V processor from scratch and brings up Linux on it.] My background is mostly in CPUs and digital systems. These days I spend most of my time on Linux bring-up, simulators, and review or validation work around XiangShan Kunminghu `v2`.#sidenote[XiangShan is an open-source high-performance RISC-V processor project; Kunminghu is one of its microarchitecture generations.]
+I’m a master’s student in Electronic Information at ShanghaiTech University and a member of the open-source chip ecosystem team #link("https://openecos.com/")[ECOS]. My research interests lie in computer architecture and performance analysis, and I’m currently working on AI accelerators.
 
-#quote(block: true, attribution: [Hennessy & Patterson, _Computer Architecture_])[
-  Make the common case fast.
-]
+== Current Work
 
-== Profile
+I’m part of an out-of-order AI accelerator project, designing its ISA, functional simulator, and microarchitectural simulator, while also contributing to parts of the microarchitecture design and implementation.
 
-- M.S. student in Electronic Engineering at ShanghaiTech University.
-- Member of the One Student One Chip group.
-- Completed the B-track of the One Student One Chip training.
-- Working on the link between architecture, system software, and performance analysis (see @technical-interests).
+== Background
 
-== Current Work <current-work>
+- Implemented the RISC-V64 processor core NPC and the NEMU full-system emulator in the B-track of #link("https://ysyx.oscc.cc/")[One Student One Chip], completing Linux bring-up.
+- Participated in verifying the MMU module of #link("https://github.com/OpenXiangShan/XiangShan")[XiangShan] Kunminghu v2.
 
-Recently I have been spending more time reviewing and validating XiangShan Kunminghu `v2`, while still working through bring-up and simulator problems.
+== Interests
 
-- I have recently been reviewing and validating XiangShan Kunminghu `v2` @xiangshan-micro22.
-- I am also still working on booting Linux on both `NEMU` and `NPC`.
-- In this context, `NEMU` is the educational full-system emulator used throughout the YSYX training workflow.
-- `NPC` is my own `RISC-V64` @riscv-isa-2011 core project, so bring-up and debugging land directly on the hardware/software boundary.
-- I continue to learn `gem5` @gem5-2011 so workload observation and microarchitectural analysis become less ad hoc.
+- AI accelerator architecture and performance analysis
+- AI inference systems and kernel/operator performance optimization
+- CPU microarchitecture and performance modeling
+- Workload characterization and measurement
 
-== Background and Training
+== Links
 
-- My current base is still mostly CPU and digital-systems fundamentals, including introductory understanding of pipelines, caches, and branch prediction.
-- One Student One Chip B-track gave me a practical starting point for core, toolchain, and system-level work.
-- I have used `gem5` before, but I am still building a stable workflow for analysis rather than treating it as a mature skill.
-- Recent work around XiangShan Kunminghu `v2` is also giving me a clearer sense of how architecture reading, code review, and validation fit together.
-
-== Technical Interests <technical-interests>
-
-- CPU and microarchitectural performance analysis
-- workload characterization and measurement
-- AI chip performance analysis
-- AI systems performance optimization
-
-== Next
-
-- Near term: more of the bring-up, simulation, debugging, and review work around CPU-like systems described in @current-work.
-- Longer term: more work on AI workloads and accelerator performance.
-
-== References
-
-#bibliography("refs.bib", title: none)
+- #link("https://github.com/0x1B05")[GitHub]
+- #link("https://space.bilibili.com/518734451")[Bilibili] (previously translated MIT’s Missing Semester course)
